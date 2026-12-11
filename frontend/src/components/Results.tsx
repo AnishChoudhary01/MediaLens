@@ -1,8 +1,17 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { ArrowUpRight, CheckCheck, ChevronDown, Heart, Info, MessageSquare, ShieldAlert } from 'lucide-react'
-import { dateLabel, humanize, safeUrl } from '../api'
-import type { Batch, Reaction } from '../types'
+import {
+  ArrowUpRight,
+  CheckCheck,
+  ChevronDown,
+  Heart,
+  Info,
+  LoaderCircle,
+  MessageSquare,
+  ShieldAlert,
+} from 'lucide-react'
+import { api, ApiError, dateLabel, humanize, safeUrl } from '../api'
+import type { Analysis, AnalysisOutcome, Batch, Reaction } from '../types'
 
 const statusText: Record<Batch['status'], string> = {
   ok: 'Collection complete',
@@ -24,7 +33,24 @@ export function ExternalLink({ url, children }: { url: string; children: React.R
   )
 }
 
-function RecordCard({ record }: { record: Reaction }) {
+const recordKey = (record: { platform: string; reaction_id: string }) =>
+  `${record.platform}:${record.reaction_id}`
+
+function RecordCard({
+  record,
+  reviewed,
+  onReview,
+  busy,
+  canReview,
+  outcome,
+}: {
+  record: Reaction
+  reviewed: boolean
+  onReview: () => void
+  busy: boolean
+  canReview: boolean
+  outcome?: AnalysisOutcome
+}) {
   return (
     <article className="record-card">
       <div className="record-top">
@@ -59,12 +85,43 @@ function RecordCard({ record }: { record: Reaction }) {
         </span>
         <ExternalLink url={record.source_url}>Original source</ExternalLink>
       </div>
+      {record.quality.eligible_reaction && (
+        <label className="review-control">
+          <input
+            type="checkbox"
+            checked={reviewed}
+            disabled={!canReview || busy}
+            onChange={onReview}
+            aria-label={`Review reaction ${record.platform} ${record.reaction_id}`}
+          />
+          <span>
+            I reviewed this reaction and its event context.
+            <small>
+              Explicit selection for English sentiment analysis; original quality flags remain unchanged.
+            </small>
+          </span>
+        </label>
+      )}
+      {outcome && (
+        <div
+          className={`sentiment-outcome ${outcome.sentiment === 'Positive' ? 'positive' : outcome.sentiment === 'Negative' ? 'negative' : ''}`}
+        >
+          <strong>{outcome.sentiment || 'Not analyzed'}</strong>
+          <span>
+            {outcome.reason ? humanize(outcome.reason) : 'Existing binary model · English validation passed'}
+          </span>
+          {outcome.reviewed && (
+            <small>Review confirmed for this request: {dateLabel(outcome.reviewed_at)}</small>
+          )}
+        </div>
+      )}
       <details className="evidence">
         <summary>
           Quality & source details <ChevronDown size={13} />
         </summary>
         <p>
-          Review flags describe automated rules, not verified opinion or intent. No sentiment is inferred.
+          Review flags describe automated rules, not verified opinion or intent. Predictions, when requested,
+          apply only to the reviewed English subset and do not change these flags.
         </p>
         {!!record.quality.reasons.length && (
           <ul>
@@ -95,10 +152,44 @@ function RecordCard({ record }: { record: Reaction }) {
   )
 }
 
-export default function Results({ batch }: { batch: Batch }) {
+export default function Results({ batch, collectionId }: { batch: Batch; collectionId?: string }) {
   const [filter, setFilter] = useState('all')
   const [platform, setPlatform] = useState('all')
   const [page, setPage] = useState(1)
+  const [reviewed, setReviewed] = useState<Set<string>>(new Set())
+  const [analysis, setAnalysis] = useState<Analysis | null>(null)
+  const [analyzing, setAnalyzing] = useState(false)
+  const [analysisError, setAnalysisError] = useState<Error | null>(null)
+  const analysisInFlight = useRef(false)
+  function toggleReview(record: Reaction) {
+    if (analysisInFlight.current) return
+    const next = new Set(reviewed)
+    const key = recordKey(record)
+    if (next.has(key)) next.delete(key)
+    else next.add(key)
+    setReviewed(next)
+    setAnalysis(null)
+    setAnalysisError(null)
+  }
+  async function analyze() {
+    if (!collectionId || !reviewed.size || analysisInFlight.current) return
+    analysisInFlight.current = true
+    setAnalyzing(true)
+    setAnalysis(null)
+    setAnalysisError(null)
+    try {
+      const keys = batch.records
+        .filter((record) => reviewed.has(recordKey(record)))
+        .map(({ platform, reaction_id }) => ({ platform, reaction_id }))
+      setAnalysis(await api.analyze(collectionId, keys))
+    } catch (error) {
+      setAnalysisError(error as Error)
+    } finally {
+      analysisInFlight.current = false
+      setAnalyzing(false)
+    }
+  }
+  const outcomes = new Map(analysis?.outcomes.map((outcome) => [recordKey(outcome), outcome]) || [])
   const reviewCount = batch.records.filter((r) => r.quality.needs_review).length
   const records = batch.records.filter(
     (r) =>
@@ -273,9 +364,128 @@ export default function Results({ batch }: { batch: Batch }) {
         <Info size={17} />
         <p>
           Context is not consensus. Keep review flags in mind; news reposts and uncertain content are retained
-          for transparency. Sentiment analysis is not part of this collection.
+          for transparency. Sentiment is a separate, opt-in analysis of the reviewed English subset.
         </p>
       </div>
+      <section className="panel sentiment-panel" aria-labelledby="sentiment-title">
+        <span className="eyebrow">REVIEW FIRST · ANALYZE SECOND</span>
+        <h3 id="sentiment-title">English reaction sentiment</h3>
+        <p>
+          Read each eligible reaction and its context below, then tick its review checkbox. Only your selected
+          eligible records that pass backend English validation can receive Positive/Negative labels.
+        </p>
+        <p className="muted">
+          Review selection applies across record pages and filters. Short, ambiguous, Hindi or Hinglish text
+          may be skipped. No review flag is not human approval.
+        </p>
+        {!collectionId && (
+          <p className="field-error">
+            This collection is not available for analysis. Collect again using the updated backend.
+          </p>
+        )}
+        <div className="sentiment-actions">
+          <span>
+            {reviewed.size} reaction{reviewed.size === 1 ? '' : 's'} reviewed by you
+          </span>
+          <button
+            className="primary"
+            onClick={analyze}
+            disabled={!collectionId || !reviewed.size || analyzing}
+          >
+            {analyzing ? (
+              <>
+                <LoaderCircle size={15} className="spin" /> Analyzing…
+              </>
+            ) : (
+              'Analyze reviewed reactions'
+            )}
+          </button>
+        </div>
+        {analysisError && (
+          <div role="alert" className="error-notice">
+            <div>
+              <strong>{analysisError.message}</strong>
+              {analysisError instanceof ApiError && analysisError.requestId && (
+                <small>Request ID: {analysisError.requestId}</small>
+              )}
+            </div>
+          </div>
+        )}
+        {analysis && (
+          <div className="sentiment-results" role="status">
+            <h3>
+              {analysis.status === 'insufficient_data'
+                ? 'No reviewed English reactions could be analyzed'
+                : 'Sentiment of the analyzed subset'}
+            </h3>
+            <div className="sentiment-totals">
+              <span>
+                Positive <strong>{analysis.counts.Positive}</strong>
+              </span>
+              <span>
+                Negative <strong>{analysis.counts.Negative}</strong>
+              </span>
+              <span>
+                Analyzed <strong>{analysis.counts.analyzed}</strong>
+              </span>
+              <span>
+                Skipped <strong>{analysis.counts.skipped}</strong>
+              </span>
+            </div>
+            <p>
+              Counts cover this collection only; skipped records are unlabeled. This is sentiment, not
+              agreement, accuracy, consensus or a representative measure of public opinion. No confidence
+              score is available.
+            </p>
+            {analysis.counts.analyzed > 0 && (
+              <div
+                className="chart sentiment-chart"
+                role="img"
+                aria-label={`${analysis.counts.Positive} Positive; ${analysis.counts.Negative} Negative in the analyzed subset`}
+              >
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <BarChart
+                    data={[
+                      {
+                        name: 'Reviewed English',
+                        Positive: analysis.counts.Positive,
+                        Negative: analysis.counts.Negative,
+                      },
+                    ]}
+                    layout="vertical"
+                    accessibilityLayer
+                  >
+                    <CartesianGrid horizontal={false} stroke="#e9ece9" />
+                    <XAxis type="number" allowDecimals={false} />
+                    <YAxis type="category" dataKey="name" width={115} tick={{ fontSize: 10 }} />
+                    <Tooltip />
+                    <Bar dataKey="Positive" stackId="sentiment" fill="#48795c" isAnimationActive={false} />
+                    <Bar dataKey="Negative" stackId="sentiment" fill="#b17b42" isAnimationActive={false} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+            <details className="evidence">
+              <summary>
+                Analysis provenance <ChevronDown size={13} />
+              </summary>
+              <pre>
+                {JSON.stringify(
+                  {
+                    model_id: analysis.model_id,
+                    policy_version: analysis.policy_version,
+                    generated_at: analysis.generated_at,
+                    counts: analysis.counts,
+                    outcomes: analysis.outcomes,
+                  },
+                  null,
+                  2,
+                )}
+              </pre>
+            </details>
+          </div>
+        )}
+      </section>
       <div className="records-toolbar">
         <h3>
           Public records <span className="count-pill">{records.length}</span>
@@ -320,7 +530,17 @@ export default function Results({ batch }: { batch: Batch }) {
       {records.length ? (
         records
           .slice((page - 1) * 12, page * 12)
-          .map((record) => <RecordCard key={`${record.platform}:${record.reaction_id}`} record={record} />)
+          .map((record) => (
+            <RecordCard
+              key={recordKey(record)}
+              record={record}
+              reviewed={reviewed.has(recordKey(record))}
+              onReview={() => toggleReview(record)}
+              busy={analyzing}
+              canReview={!!collectionId}
+              outcome={outcomes.get(recordKey(record))}
+            />
+          ))
       ) : (
         <div className="empty-state panel">
           <MessageSquare size={26} />

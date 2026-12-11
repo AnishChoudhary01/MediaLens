@@ -55,6 +55,7 @@ export default function App() {
   const [sources, setSources] = useState<Platform[]>(['youtube', 'bluesky'])
   const [limits, setLimits] = useState(DEFAULT_LIMITS)
   const [batch, setBatch] = useState<Batch | null>(null)
+  const [collectionId, setCollectionId] = useState<string>()
   const [newsLoading, setNewsLoading] = useState(true)
   const [eventsLoading, setEventsLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -136,6 +137,7 @@ export default function App() {
     if (inFlight.current) return
     setSelected(event)
     setBatch(null)
+    setCollectionId(undefined)
     setCollectError(null)
   }
 
@@ -144,9 +146,10 @@ export default function App() {
     inFlight.current = true
     setBusy(true)
     setBatch(null)
+    setCollectionId(undefined)
     setCollectError(null)
     try {
-      const data = await api.collect({ event_id: selected.event_id, sources, limits })
+      const data = await api.collect({ event_id: selected.event_id, sources, limits }, setCollectionId)
       setBatch(data)
       setTimeout(
         () =>
@@ -523,7 +526,8 @@ export default function App() {
                     </div>
                   )}
                 <p className="discovery-footer">
-                  <ShieldCheck size={13} /> Public sources. Original context. No sentiment inferred.
+                  <ShieldCheck size={13} /> Public sources. Original context. Review before sentiment
+                  analysis.
                 </p>
               </div>
             </section>
@@ -550,7 +554,7 @@ export default function App() {
           <div ref={resultRef} className="result-anchor">
             {batch && (
               <Suspense fallback={<p role="status">Loading collection view…</p>}>
-                <Results key={batch.generated_at} batch={batch} />
+                <Results key={batch.generated_at} batch={batch} collectionId={collectionId} />
               </Suspense>
             )}
           </div>
@@ -595,8 +599,9 @@ export default function App() {
           complete collection is not exhaustive public coverage.
         </p>
         <p>
-          Language labels are heuristic. This workspace does not infer sentiment, public consensus or
-          representativeness.
+          Language labels are heuristic. Sentiment analysis is opt-in, restricted to eligible reactions you
+          explicitly review and the backend accepts as English. The binary model returns Positive/Negative; it
+          does not measure public consensus, fact accuracy or representativeness.
         </p>
         <button className="primary" onClick={() => setGuide(false)}>
           Got it <Check size={16} />

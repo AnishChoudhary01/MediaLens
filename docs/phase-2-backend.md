@@ -24,10 +24,6 @@ or remote provider availability. No credential probe consumes quota at startup.
 
 ## Deferred work
 
-- A separately reviewed sentiment/predict and combined analysis contract. Keep the
-  existing binary Positive/Negative model and validate language before inference.
-  Do not treat news reposts, uncertain content, unreviewed candidates, Hindi or
-  Hinglish as supported English sentiment input.
 - A reviewed workflow for preparing new event profiles. Current seed profiles do
   not make every future news article immediately collectible.
 - Hosted-operation requirements when deployment is requested: authentication,
@@ -38,3 +34,15 @@ Preserve original source counts, access failures and insufficient-data states in
 future combined analysis. Never substitute a prediction for missing reaction data
 or treat a heuristic eligibility flag as verified public opinion. The reference
 Streamlit application and trusted ML artifacts remain unchanged.
+
+
+## Implemented review-gated inference
+
+`POST /api/v1/sentiment/analyze` resolves opaque collection IDs to bounded,
+worker-local original batches. A per-request review acknowledgement and selected
+IDs precede English validation and the unchanged binary model. This preserves
+original quality/source flags and exposes skipped reasons with null sentiment.
+There is no unrestricted free-text prediction endpoint or automatic collection-to-
+prediction pipeline. See [the current contract](../backend/README.md) and
+[validation results](sentiment-validation.md). Keep one worker until a shared
+collection store is explicitly introduced for deployment.

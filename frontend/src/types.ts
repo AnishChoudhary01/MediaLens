@@ -88,3 +88,31 @@ export type Batch = {
   rules_version: string
   generated_at: string
 }
+
+export type ReactionKey = { platform: Platform; reaction_id: string }
+export type AnalysisOutcome = ReactionKey & {
+  status: 'analyzed' | 'skipped'
+  sentiment: 'Positive' | 'Negative' | null
+  reason: string | null
+  reviewed: boolean
+  reviewed_at: string | null
+  english_validation: 'not_checked' | 'accepted' | 'rejected'
+}
+export type Analysis = {
+  collection_id: string
+  status: 'ok' | 'insufficient_data'
+  model_id: 'sentiment-v1'
+  policy_version: 'reviewed-english-v1'
+  generated_at: string
+  batch: Batch
+  outcomes: AnalysisOutcome[]
+  counts: {
+    total: number
+    eligible: number
+    reviewed: number
+    analyzed: number
+    skipped: number
+    Positive: number
+    Negative: number
+  }
+}

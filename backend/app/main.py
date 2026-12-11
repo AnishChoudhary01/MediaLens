@@ -12,19 +12,27 @@ from starlette.exceptions import HTTPException
 from backend.app.dependencies import Runtime
 from backend.app.errors import APIProblem, error_response
 from backend.app.profiles import ProfileRegistry
-from backend.app.routers import health, news, reactions
+from backend.app.routers import health, news, reactions, sentiment
+from backend.app.collections import CollectionStore
 from backend.app.schemas import ErrorResponse
 from backend.app.settings import APISettings
 from src.errors import ConfigurationError, ValidationError
 from src.fetch_news import fetch_top_news
 from src.reactions.service import ReactionService
 from src.reactions.settings import SourceSettings
+from src.sentiment_analysis import SentimentAnalyzer
 
 logger = logging.getLogger(__name__)
 
 
 def create_app(
-    *, settings=None, source_settings=None, news_fetcher=fetch_top_news, reaction_factory=ReactionService
+    *,
+    settings=None,
+    source_settings=None,
+    news_fetcher=fetch_top_news,
+    reaction_factory=ReactionService,
+    sentiment_analyzer=None,
+    collection_store=None,
 ):
     settings = settings if settings is not None else APISettings.from_env()
 
@@ -40,7 +48,15 @@ def create_app(
         except (ConfigurationError, ValidationError):
             sources = None
             logger.error("Reaction configuration unavailable")
-        app.state.runtime = Runtime(settings, registry, sources, news_fetcher, reaction_factory)
+        app.state.runtime = Runtime(
+            settings,
+            registry,
+            sources,
+            news_fetcher,
+            reaction_factory,
+            collection_store if collection_store is not None else CollectionStore(),
+            sentiment_analyzer if sentiment_analyzer is not None else SentimentAnalyzer(),
+        )
         yield
 
     app = FastAPI(
@@ -56,6 +72,7 @@ def create_app(
             allow_credentials=False,
             allow_methods=["GET", "POST"],
             allow_headers=["Content-Type"],
+            expose_headers=["X-Collection-ID", "X-Request-ID"],
         )
 
     @app.middleware("http")
@@ -93,7 +110,7 @@ def create_app(
             request, error.status_code, "http_error", "Request could not be routed.", headers=error.headers
         )
 
-    for router in (health.router, news.router, reactions.router):
+    for router in (health.router, news.router, reactions.router, sentiment.router):
         app.include_router(router)
     return app
 

@@ -45,5 +45,8 @@ def search(body: ReactionRequest, response: Response, runtime: Annotated[Runtime
     ) as service:
         batch = service.collect(profile, sources=tuple(body.sources))
     result = ReactionBatch.model_validate(batch.to_dict())
+    identifier = runtime.collections.put(result.model_dump(mode="json"))
+    if identifier:
+        response.headers["X-Collection-ID"] = identifier
     response.status_code = batch_http_status(result)
     return result

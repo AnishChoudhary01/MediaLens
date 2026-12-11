@@ -140,3 +140,9 @@ The FastAPI news and YouTube/Bluesky reaction backend is implemented independent
 of Streamlit. See [backend setup and endpoints](backend/README.md) and
 [reaction quality interpretation](docs/reaction-sources.md). The React/Vite/Tailwind/Recharts frontend is now available; see
 [frontend setup and workflows](frontend/README.md).
+
+
+Review-gated sentiment is now connected to FastAPI and React. Inspect each eligible
+reaction and its context, select its review checkbox, then analyze the selected
+English subset. The unchanged model returns Positive/Negative; skipped records and
+all source/quality flags remain visible. See [the sentiment contract and validation](docs/sentiment-validation.md).

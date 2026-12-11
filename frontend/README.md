@@ -2,7 +2,8 @@
 
 React + TypeScript, Vite, Tailwind CSS and Recharts. Uses the existing FastAPI news
 and official YouTube/Bluesky reaction endpoints. The Streamlit reference is retained.
-No sentiment/analysis endpoint or new ML behavior is introduced.
+The existing binary sentiment model is connected through an explicit, review-gated
+FastAPI analysis action; it has not been retrained.
 
 ## Run locally
 
@@ -52,13 +53,19 @@ Vite does not read the root credential file.
    Lists paginate at twelve records. Empty filter views do not erase the batch.
 6. Expand quality/source details or collection provenance for complete evidence,
    original fields, source diagnostics, event fingerprint and request metadata.
+7. Read each eligible reaction and its context, tick its individual review checkbox,
+   then choose Analyze reviewed reactions. English validation runs on the server.
+   Positive/Negative labels and subset counts appear separately from collection
+   quality; skipped records remain unlabeled with reasons. Changing selection
+   clears the previous analysis so stale labels cannot describe a different selection.
 
 Eligibility and human-review requirements remain independent. Eligible candidates
 may need review. News relays, mixed content, reposts and uncertain records remain
 available. No review flag does not mean a human has reviewed a record. Unknown
 source counts stay unknown. Partial/blocked/failed batch responses are rendered
-even when the API returns HTTP 429/502/503. Recharts shows retained-record
-eligibility, not sentiment, confidence, consensus or public representativeness.
+even when the API returns HTTP 429/502/503. The collection chart shows retained-record
+eligibility; a separate opt-in sentiment chart shows Positive/Negative counts only
+for the analyzed subset, without confidence, consensus or representativeness claims.
 
 Collection waits at most three minutes in the browser; the server may continue
 working after a browser timeout/disconnection. The message explicitly explains
@@ -109,3 +116,25 @@ of ordinary unit tests. Follow provider retention/data-use rules for local outpu
 
 See [validation results](../docs/frontend-validation.md) and
 [backend setup and contract](../backend/README.md).
+
+## Sentiment review and collection lifetime
+
+The browser holds an opaque `X-Collection-ID` from collection; it submits only that
+ID, selected reaction IDs and explicit review confirmation. Original source text and
+quality flags cannot be replaced in analysis requests. Even an eligible record with
+no automated review flag needs your explicit acknowledgement. Context matches can
+be selected after reading their context; original Review required flags remain.
+
+Language checks are conservative heuristics. Source Hindi/Hinglish/non-English hints,
+non-Latin scripts, detected non-English text, recognized Romanized Hindi and short
+or ambiguous text are skipped. This can reject valid English or miss unfamiliar
+code switching. Read the resulting skip reasons; skipped does not mean Negative.
+
+Collections live only in bounded server memory for up to 30 minutes, may be evicted
+earlier and disappear on restart. Recollect if the server reports unavailable. A
+legacy/missing collection header disables analysis with an explanation. There is
+no automatic sentiment run, no bulk mark-all review and no automatic recollection.
+Model failure preserves the displayed collection and review selection. Model labels
+are sentiment, not agreement/fact verification. Existing artifact/runtime pins apply.
+
+See [sentiment validation and limitations](../docs/sentiment-validation.md).

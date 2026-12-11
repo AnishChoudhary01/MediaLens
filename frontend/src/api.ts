@@ -1,4 +1,4 @@
-import type { Batch, CollectionRequest, Event, News } from './types'
+import type { Analysis, Batch, CollectionRequest, Event, News, ReactionKey } from './types'
 
 const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 export class ApiError extends Error {
@@ -29,7 +29,12 @@ export function isBatch(value: unknown): value is Batch {
   )
 }
 
-async function request(path: string, init: RequestInit = {}, collection = false): Promise<unknown> {
+async function request(
+  path: string,
+  init: RequestInit = {},
+  collection = false,
+  onCollectionId?: (id: string | undefined) => void,
+): Promise<unknown> {
   const controller = new AbortController()
   const forward = () => controller.abort()
   init.signal?.addEventListener('abort', forward, { once: true })
@@ -44,7 +49,10 @@ async function request(path: string, init: RequestInit = {}, collection = false)
     })
     const data: unknown = await response.json().catch(() => null)
     // Provider failures still contain a meaningful quality batch. Do not discard it.
-    if (collection && isBatch(data)) return data
+    if (collection && isBatch(data)) {
+      onCollectionId?.(response.headers.get('X-Collection-ID') || undefined)
+      return data
+    }
     if (!response.ok) {
       const envelope = data as { error?: { code?: string; message?: string; request_id?: string } } | null
       throw new ApiError(
@@ -80,12 +88,39 @@ export const api = {
     request('/api/v1/events', { signal }) as Promise<{ events: Event[]; count: number }>,
   ready: (signal?: AbortSignal) =>
     request('/health/ready', { signal }) as Promise<{ status: string; checks: Record<string, boolean> }>,
-  collect: (body: CollectionRequest) =>
+  collect: (body: CollectionRequest, onCollectionId?: (id: string | undefined) => void) =>
     request(
       '/api/v1/reactions/search',
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) },
       true,
+      onCollectionId,
     ) as Promise<Batch>,
+  analyze: async (collection_id: string, reviewed_reactions: ReactionKey[]): Promise<Analysis> => {
+    const value = await request('/api/v1/sentiment/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ collection_id, reviewed_reactions, review_confirmed: true }),
+    })
+    const data = value as Analysis
+    if (
+      !data ||
+      !isBatch(data.batch) ||
+      data.collection_id !== collection_id ||
+      !Array.isArray(data.outcomes) ||
+      !data.counts ||
+      !data.outcomes.every((outcome) =>
+        outcome.status === 'skipped'
+          ? outcome.sentiment === null
+          : outcome.status === 'analyzed' &&
+            ['Positive', 'Negative'].includes(outcome.sentiment || '') &&
+            outcome.reviewed === true &&
+            outcome.english_validation === 'accepted',
+      )
+    ) {
+      throw new ApiError('The analysis response does not match the binary review policy.')
+    }
+    return data
+  },
 }
 
 export function safeUrl(value: string): string | undefined {

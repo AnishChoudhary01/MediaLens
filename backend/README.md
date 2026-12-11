@@ -1,8 +1,9 @@
 # MediaLens FastAPI backend
 
 The backend adapts the stabilized `src.fetch_news` and `src.reactions` core. It does
-not import Streamlit, load the sentiment model, predict sentiment, or persist user
-requests. The reference Streamlit application remains unchanged.
+not import Streamlit or load artifacts at startup. Review-gated sentiment analysis
+lazily uses the existing verified binary model. Collections are held briefly in a
+bounded worker-local store; no durable database is added. Streamlit remains unchanged.
 
 ## Setup and execution
 
@@ -59,7 +60,8 @@ Interactive docs: <http://127.0.0.1:8000/docs>; schema: `/openapi.json`.
 | GET | `/api/v1/news/categories` | Six supported categories |
 | GET | `/api/v1/news?category=india&limit=5` | Current TOI articles, stable event IDs, profile status and version |
 | GET | `/api/v1/events` | Reviewed events available for collection |
-| POST | `/api/v1/reactions/search` | Official source collection and lossless quality batch |
+| POST | `/api/v1/reactions/search` | Official source collection and lossless quality batch; X-Collection-ID response header |
+| POST | `/api/v1/sentiment/analyze` | Positive/Negative inference on reviewed, eligible English records from a stored collection |
 
 News limits are decimal integers 1–100. Each article has `profile_status`:
 `reviewed`, `required`, or `unavailable` (registry invalid). News collection does
@@ -112,13 +114,12 @@ Collection candidates are heuristic, not verified opinions. `needs_review` remai
 meaningful even for eligible context-based reactions. News relays, uncertain text
 and other excluded content remain visible; callers must use `eligible_reaction`
 and review flags rather than treating all returned records as reactions. Sentiment
-prediction and combined analysis routes are deferred.
+analysis is opt-in through the review-gated endpoint below.
 
 Errors use `{"error":{"code":"...","message":"...","details":[],"request_id":"..."}}`.
 Each response has `X-Request-ID`. Validation responses omit raw input; unexpected
 errors omit exception text from responses and logs. The live collectors already
-sanitize diagnostic data. No API response cache, database or automatic data
-retention is added. Apply provider policies before any hosted analytics workflow.
+sanitize diagnostic data. No API response cache or database is added; collection snapshots expire as described below. Apply provider policies before any hosted analytics workflow.
 
 ## Tests and live validation
 
@@ -135,3 +136,67 @@ strict inputs, safe failures, CORS, configuration degradation and session cleanu
 Actual local-server results for this phase are summarized in
 [backend-validation.md](../docs/backend-validation.md). Raw live data is stored only
 under ignored `outputs/backend_smoke/2026-12-11/`; it is not a committed fixture.
+
+
+## Review-gated sentiment analysis
+
+Collect first, read `X-Collection-ID`, inspect eligible records and their original
+context, then POST `/api/v1/sentiment/analyze`:
+
+```json
+{
+  "collection_id": "the-32-character-ID-from-the-header",
+  "review_confirmed": true,
+  "reviewed_reactions": [{"platform": "youtube", "reaction_id": "an-ID-from-this-collection"}]
+}
+```
+
+The ID is an opaque, ephemeral capability. Keep it with the current collection;
+do not publish/log it. Separate-origin clients can read it through the explicit
+CORS exposed headers. The original schema-v2 collection body is unchanged.
+
+The request accepts IDs and a strict boolean review acknowledgement, never text,
+quality flags, sentiment labels or model paths. Every selected ID must belong to
+the stored collection. An acknowledgement is required for nonempty selections.
+No automatic/no-review-flag state substitutes for the operator's review. This is a
+local per-request acknowledgement, not an authenticated multi-user approval system.
+
+The server preserves the original batch and evaluates each record separately:
+
+1. Noneligible content stays unlabeled (`not_eligible`). News relays, mixed content,
+   uncertain records and unrelated material cannot be promoted by client review.
+2. Eligible but unselected records stay unlabeled (`not_reviewed`).
+3. Selected eligible records pass conservative English checks: existing semantic,
+   script and langid validation; source language hints; at least four cleaned words;
+   and abstention on recognized Romanized Hindi cues. Hindi, other languages,
+   obvious Hinglish, invalid text and ambiguous/short input are excluded. Language
+   heuristics can miss unfamiliar code switching or reject valid English; acceptance
+   is not proof of monolingual English.
+4. Only accepted texts reach the unchanged TF-IDF/LinearSVC model in chunks of at
+   most 100. Existing checksum/runtime verification and Positive/Negative mapping
+   remain in force. No retraining, confidence score, Neutral or agreement label.
+
+Response: `collection_id`, `status` (`ok` or `insufficient_data`), `model_id`,
+`policy_version`, `generated_at`, unchanged `batch`, per-ID `outcomes`, and `counts`
+(total, eligible, reviewed, analyzed, skipped, Positive, Negative). Every outcome
+has status, nullable sentiment/reason, review confirmation/time and English
+validation state. Original `needs_review` and other flags are never overwritten.
+Reviewed/eligible counts can overlap and skipped records are never Negative by
+fallback. Counts describe the analyzed subset, not public consensus.
+
+An empty accepted subset returns HTTP 200 `insufficient_data`, without model I/O.
+A foreign ID or malformed/unconfirmed selection returns 422. Expired/evicted/missing
+collections return 404 `collection_unavailable`; collect again. Artifact/runtime or
+inference failures return safe 503 `model_unavailable` with no partial predictions.
+No generic free-text prediction endpoint bypasses this policy.
+
+Snapshots use opaque random IDs, expire after 30 minutes and are bounded to 20
+entries / 20 MB of serialized data per worker. Expired entries are pruned on store
+access. Restarting loses them; capacity eviction can remove them sooner. An
+oversized collection still returns its normal batch but gets no analysis ID.
+Run a **single worker** for this local phase; multiple workers need a shared store
+or sticky routing before deployment. Reviews/results are not durably persisted.
+Liveness/readiness still check source/profile configuration, not model readiness;
+model loading is lazy, so artifact failures are reported when analysis is requested.
+
+See [sentiment implementation and actual validation](../docs/sentiment-validation.md).

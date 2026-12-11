@@ -100,3 +100,79 @@ describe('bounds and safe display', () => {
     expect(dateLabel(value)).toBe('Time unavailable'),
   )
 })
+
+describe('reviewed English sentiment contract', () => {
+  const token = 'a'.repeat(32)
+  const keys = [{ platform: 'youtube' as const, reaction_id: fixture.records[0].reaction_id }]
+  function result(label: string | null = 'Positive') {
+    return {
+      collection_id: token,
+      status: 'ok',
+      model_id: 'sentiment-v1',
+      policy_version: 'reviewed-english-v1',
+      generated_at: fixture.generated_at,
+      batch: fixture,
+      counts: { total: 4, eligible: 2, reviewed: 1, analyzed: 1, skipped: 3, Positive: 1, Negative: 0 },
+      outcomes: fixture.records.map((r, i) => ({
+        platform: r.platform,
+        reaction_id: r.reaction_id,
+        status: i === 0 ? 'analyzed' : 'skipped',
+        sentiment: i === 0 ? label : null,
+        reviewed: i === 0,
+        reviewed_at: i === 0 ? fixture.generated_at : null,
+        english_validation: i === 0 ? 'accepted' : 'not_checked',
+        reason: i === 0 ? null : r.quality.eligible_reaction ? 'not_reviewed' : 'not_eligible',
+      })),
+    }
+  }
+  it('captures the opaque collection ID without altering the batch', async () => {
+    const callback = vi.fn()
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify(fixture), { headers: { 'X-Collection-ID': token } }),
+    )
+    expect(
+      await api.collect(
+        { event_id: fixture.event.id, sources: ['youtube'], limits: DEFAULT_LIMITS },
+        callback,
+      ),
+    ).toEqual(fixture)
+    expect(callback).toHaveBeenCalledWith(token)
+  })
+  it('sends IDs and explicit review confirmation, never client text or quality flags', async () => {
+    const data = result()
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(data)))
+    expect(await api.analyze(token, keys)).toEqual(data)
+    expect(JSON.parse(fetchMock.mock.calls[0][1]?.body as string)).toEqual({
+      collection_id: token,
+      reviewed_reactions: keys,
+      review_confirmed: true,
+    })
+  })
+  it.each(['Neutral', 'Agree', 'Disagree', null])('rejects unsupported analyzed label %s', async (label) => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(result(label))))
+    await expect(api.analyze(token, keys)).rejects.toThrow('binary review policy')
+  })
+  it('rejects analyzed text without review', async () => {
+    const data = result()
+    data.outcomes[0].reviewed = false
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(data)))
+    await expect(api.analyze(token, keys)).rejects.toThrow('binary review policy')
+  })
+  it('surfaces safe model-unavailable responses', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: {
+            message: 'The existing sentiment model is unavailable.',
+            request_id: 'unit-model-failure',
+          },
+        }),
+        { status: 503 },
+      ),
+    )
+    await expect(api.analyze(token, keys)).rejects.toMatchObject({
+      status: 503,
+      requestId: 'unit-model-failure',
+    })
+  })
+})

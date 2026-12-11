@@ -235,3 +235,99 @@ class ErrorResponse(OutputModel):
 class Health(OutputModel):
     status: Literal["ok", "ready", "not_ready"]
     checks: dict[str, StrictBool] = Field(default_factory=dict)
+
+
+class ReactionKey(InputModel):
+    platform: Platform
+    reaction_id: Annotated[str, Field(min_length=1, max_length=512)]
+
+
+class AnalysisRequest(InputModel):
+    collection_id: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{32}$")]
+    reviewed_reactions: Annotated[list[ReactionKey], Field(max_length=600)] = Field(default_factory=list)
+    review_confirmed: StrictBool = False
+
+    @model_validator(mode="after")
+    def confirmed_selection(self):
+        keys = [(item.platform, item.reaction_id) for item in self.reviewed_reactions]
+        if len(set(keys)) != len(keys):
+            raise ValueError("Duplicate review selection")
+        if keys and not self.review_confirmed:
+            raise ValueError("Confirm that the selected reactions and context have been reviewed")
+        return self
+
+
+class AnalysisOutcome(OutputModel):
+    platform: Platform
+    reaction_id: str
+    status: Literal["analyzed", "skipped"]
+    sentiment: Literal["Positive", "Negative"] | None
+    reason: (
+        Literal[
+            "not_eligible",
+            "not_reviewed",
+            "invalid_or_non_english_text",
+            "language_not_supported_or_uncertain",
+        ]
+        | None
+    )
+    reviewed: StrictBool
+    reviewed_at: str | None
+    english_validation: Literal["not_checked", "accepted", "rejected"]
+
+
+class AnalysisCounts(OutputModel):
+    total: NonNegative
+    eligible: NonNegative
+    reviewed: NonNegative
+    analyzed: NonNegative
+    skipped: NonNegative
+    Positive: NonNegative
+    Negative: NonNegative
+
+
+class AnalysisResponse(OutputModel):
+    collection_id: str
+    status: Literal["ok", "insufficient_data"]
+    model_id: Literal["sentiment-v1"]
+    policy_version: Literal["reviewed-english-v1"]
+    generated_at: str
+    batch: ReactionBatch
+    outcomes: list[AnalysisOutcome]
+    counts: AnalysisCounts
+
+    @model_validator(mode="after")
+    def policy_and_counts(self):
+        records = {(r.platform, r.reaction_id): r for r in self.batch.records}
+        if len(self.outcomes) != len(records) or len(
+            {(o.platform, o.reaction_id) for o in self.outcomes}
+        ) != len(records):
+            raise ValueError("Outcome identities must match collection records")
+        for outcome in self.outcomes:
+            record = records.get((outcome.platform, outcome.reaction_id))
+            if record is None:
+                raise ValueError("Outcome does not belong to collection")
+            if outcome.status == "analyzed":
+                if not (
+                    record.quality.eligible_reaction
+                    and outcome.reviewed
+                    and outcome.reviewed_at
+                    and outcome.english_validation == "accepted"
+                    and outcome.sentiment is not None
+                    and outcome.reason is None
+                ):
+                    raise ValueError("Prediction violated analysis policy")
+            elif outcome.sentiment is not None or outcome.reason is None:
+                raise ValueError("Skipped records must remain unlabeled")
+        actual = {
+            "total": len(records),
+            "eligible": sum(r.quality.eligible_reaction for r in records.values()),
+            "reviewed": sum(o.reviewed for o in self.outcomes),
+            "analyzed": sum(o.status == "analyzed" for o in self.outcomes),
+            "skipped": sum(o.status == "skipped" for o in self.outcomes),
+            "Positive": sum(o.sentiment == "Positive" for o in self.outcomes),
+            "Negative": sum(o.sentiment == "Negative" for o in self.outcomes),
+        }
+        if self.counts.model_dump() != actual or (self.status == "ok") != bool(actual["analyzed"]):
+            raise ValueError("Analysis totals do not match outcomes")
+        return self

@@ -9,6 +9,8 @@ from backend.app.errors import APIProblem
 from backend.app.profiles import ProfileRegistry
 from backend.app.settings import APISettings
 from src.reactions.settings import SourceSettings
+from src.sentiment_analysis import SentimentAnalyzer
+from backend.app.collections import CollectionStore
 
 
 @dataclass
@@ -18,6 +20,8 @@ class Runtime:
     source_settings: SourceSettings | None
     news_fetcher: Callable
     reaction_factory: Callable
+    collections: CollectionStore
+    sentiment: SentimentAnalyzer
 
     def require_registry(self):
         if self.registry is None:

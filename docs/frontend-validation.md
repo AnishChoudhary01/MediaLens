@@ -1,5 +1,8 @@
 # React frontend implementation and validation
 
+This records the collection-only frontend phase. The subsequent review-gated
+sentiment implementation is documented in [sentiment-validation.md](sentiment-validation.md).
+
 11 December 2026, Asia/Kolkata. React/Vite/Tailwind/Recharts now connect to the
 existing FastAPI news and reaction endpoints. No commit or push was made.
 
