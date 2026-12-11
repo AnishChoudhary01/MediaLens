@@ -2,7 +2,8 @@
 
 The news and reaction FastAPI adapter is implemented. See
 [backend setup and the implemented REST contract](../backend/README.md).
-The React/Vite/Tailwind/Recharts frontend is still deferred.
+The React/Vite/Tailwind/Recharts client is implemented against these routes; see
+[frontend setup](../frontend/README.md). Streamlit is retained as a reference.
 
 ## Implemented boundaries
 
@@ -23,7 +24,6 @@ or remote provider availability. No credential probe consumes quota at startup.
 
 ## Deferred work
 
-- React client using the implemented discovery and collection routes.
 - A separately reviewed sentiment/predict and combined analysis contract. Keep the
   existing binary Positive/Negative model and validate language before inference.
   Do not treat news reposts, uncertain content, unreviewed candidates, Hindi or

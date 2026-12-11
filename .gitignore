@@ -52,6 +52,10 @@ htmlcov/
 
 # Dependencies and generated project output
 node_modules/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+!frontend/.env.example
 outputs/
 *.log
 

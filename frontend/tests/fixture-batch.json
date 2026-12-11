@@ -1,0 +1,329 @@
+{
+  "event": {
+    "id": "evt_14f6d7e00a3798b5718047ac",
+    "title": "OnePlus Pad Go 2r launch (synthetic test event)",
+    "url": "https://example.invalid/unit-story",
+    "entity_groups": [
+      {
+        "name": "product",
+        "aliases": ["Pad Go 2r"]
+      }
+    ],
+    "event_groups": [
+      {
+        "name": "launch",
+        "aliases": ["launch"]
+      }
+    ],
+    "queries": ["Pad Go 2r launch"],
+    "minimum_entities": 1,
+    "excluded_topics": [],
+    "version": "1",
+    "context_terms": [],
+    "fingerprint": "3f0668d5e81f874799f76c339c3f179a04a5a34d15de79e2da00a034d3d93029"
+  },
+  "status": "ok",
+  "records": [
+    {
+      "platform": "youtube",
+      "reaction_id": "synthetic-0",
+      "headline_id": "evt_14f6d7e00a3798b5718047ac",
+      "original_text": "I think this is too expensive",
+      "created_at": "2026-12-11T13:11:24.202965+00:00",
+      "likes": 2,
+      "source_url": "https://example.invalid/unit-post",
+      "context_url": "",
+      "context_title": "OnePlus Pad Go 2r launch (synthetic test event)",
+      "channel_name": "",
+      "replies": null,
+      "reposts": null,
+      "quotes": null,
+      "query": "",
+      "collected_at": "2026-12-11T13:11:24.202965+00:00",
+      "context_origin": "youtube_video",
+      "embedded_titles": [],
+      "quoted_text": "",
+      "external_urls": [],
+      "record_kind": "post",
+      "declared_languages": [],
+      "language_label": "",
+      "language_evidence": {},
+      "relevance": {},
+      "flags": [],
+      "quality": {
+        "rules_version": "event-quality-v2",
+        "event_relevance": "context_match",
+        "content_type": "reaction_candidate",
+        "eligible_reaction": true,
+        "needs_review": true,
+        "event_evidence": {
+          "body": {
+            "matches_event": false,
+            "matches_identity_and_event": false,
+            "conflicting_terms": [],
+            "entity_groups": {},
+            "event_groups": {}
+          },
+          "context": [
+            {
+              "origin": "video_title",
+              "matches_event": true,
+              "matches_identity_and_event": true,
+              "conflicting_terms": [],
+              "entity_groups": {
+                "product": ["Pad Go 2r"]
+              },
+              "event_groups": {
+                "launch": ["launch"]
+              }
+            }
+          ],
+          "reasons": ["verified_event_context_without_full_authored_keyword_match"],
+          "context_terms": []
+        },
+        "content_evidence": {
+          "commentary_cues": ["i think", "too expensive"],
+          "creator_cues": [],
+          "promotion_cues": [],
+          "reporting_cues": [],
+          "contains_link": false,
+          "headline_copy": false,
+          "attributed_speech": false
+        },
+        "reasons": ["verified_event_context_without_full_authored_keyword_match"],
+        "classification_method": "deterministic_rules_with_abstention_not_verified_intent"
+      }
+    },
+    {
+      "platform": "youtube",
+      "reaction_id": "synthetic-1",
+      "headline_id": "evt_14f6d7e00a3798b5718047ac",
+      "original_text": "Pad Go 2r launch officially announced",
+      "created_at": "2026-12-11T13:11:24.202965+00:00",
+      "likes": null,
+      "source_url": "https://example.invalid/unit-post",
+      "context_url": "",
+      "context_title": "OnePlus Pad Go 2r launch (synthetic test event)",
+      "channel_name": "",
+      "replies": null,
+      "reposts": null,
+      "quotes": null,
+      "query": "",
+      "collected_at": "2026-12-11T13:11:24.202965+00:00",
+      "context_origin": "youtube_video",
+      "embedded_titles": [],
+      "quoted_text": "",
+      "external_urls": [],
+      "record_kind": "post",
+      "declared_languages": [],
+      "language_label": "",
+      "language_evidence": {},
+      "relevance": {},
+      "flags": [],
+      "quality": {
+        "rules_version": "event-quality-v2",
+        "event_relevance": "event_match",
+        "content_type": "news_relay",
+        "eligible_reaction": false,
+        "needs_review": false,
+        "event_evidence": {
+          "body": {
+            "matches_event": true,
+            "matches_identity_and_event": true,
+            "conflicting_terms": [],
+            "entity_groups": {
+              "product": ["Pad Go 2r"]
+            },
+            "event_groups": {
+              "launch": ["launch"]
+            }
+          },
+          "context": [],
+          "reasons": ["entities_and_all_event_groups_in_authored_text"]
+        },
+        "content_evidence": {
+          "commentary_cues": [],
+          "creator_cues": [],
+          "promotion_cues": [],
+          "reporting_cues": ["announced"],
+          "contains_link": false,
+          "headline_copy": false,
+          "attributed_speech": false
+        },
+        "reasons": ["entities_and_all_event_groups_in_authored_text", "not_an_automatic_reaction_candidate"],
+        "classification_method": "deterministic_rules_with_abstention_not_verified_intent"
+      }
+    },
+    {
+      "platform": "youtube",
+      "reaction_id": "synthetic-2",
+      "headline_id": "evt_14f6d7e00a3798b5718047ac",
+      "original_text": "Thanks for this great video!",
+      "created_at": "2026-12-11T13:11:24.202965+00:00",
+      "likes": 2,
+      "source_url": "https://example.invalid/unit-post",
+      "context_url": "",
+      "context_title": "OnePlus Pad Go 2r launch (synthetic test event)",
+      "channel_name": "",
+      "replies": null,
+      "reposts": null,
+      "quotes": null,
+      "query": "",
+      "collected_at": "2026-12-11T13:11:24.202965+00:00",
+      "context_origin": "youtube_video",
+      "embedded_titles": [],
+      "quoted_text": "",
+      "external_urls": [],
+      "record_kind": "post",
+      "declared_languages": [],
+      "language_label": "",
+      "language_evidence": {},
+      "relevance": {},
+      "flags": [],
+      "quality": {
+        "rules_version": "event-quality-v2",
+        "event_relevance": "context_match",
+        "content_type": "reaction_candidate",
+        "eligible_reaction": true,
+        "needs_review": true,
+        "event_evidence": {
+          "body": {
+            "matches_event": false,
+            "matches_identity_and_event": false,
+            "conflicting_terms": [],
+            "entity_groups": {},
+            "event_groups": {}
+          },
+          "context": [
+            {
+              "origin": "video_title",
+              "matches_event": true,
+              "matches_identity_and_event": true,
+              "conflicting_terms": [],
+              "entity_groups": {
+                "product": ["Pad Go 2r"]
+              },
+              "event_groups": {
+                "launch": ["launch"]
+              }
+            }
+          ],
+          "reasons": ["verified_event_context_without_full_authored_keyword_match"],
+          "context_terms": []
+        },
+        "content_evidence": {
+          "commentary_cues": ["great"],
+          "creator_cues": [],
+          "promotion_cues": [],
+          "reporting_cues": [],
+          "contains_link": false,
+          "headline_copy": false,
+          "attributed_speech": false
+        },
+        "reasons": ["verified_event_context_without_full_authored_keyword_match"],
+        "classification_method": "deterministic_rules_with_abstention_not_verified_intent"
+      }
+    },
+    {
+      "platform": "bluesky",
+      "reaction_id": "synthetic-0",
+      "headline_id": "evt_14f6d7e00a3798b5718047ac",
+      "original_text": "Pad Go 2r launch officially announced",
+      "created_at": "2026-12-11T13:11:24.202965+00:00",
+      "likes": 2,
+      "source_url": "https://example.invalid/unit-post",
+      "context_url": "",
+      "context_title": "OnePlus Pad Go 2r launch (synthetic test event)",
+      "channel_name": "",
+      "replies": null,
+      "reposts": null,
+      "quotes": null,
+      "query": "",
+      "collected_at": "2026-12-11T13:11:24.202965+00:00",
+      "context_origin": "unverified",
+      "embedded_titles": [],
+      "quoted_text": "",
+      "external_urls": [],
+      "record_kind": "post",
+      "declared_languages": [],
+      "language_label": "",
+      "language_evidence": {},
+      "relevance": {},
+      "flags": [],
+      "quality": {
+        "rules_version": "event-quality-v2",
+        "event_relevance": "event_match",
+        "content_type": "news_relay",
+        "eligible_reaction": false,
+        "needs_review": false,
+        "event_evidence": {
+          "body": {
+            "matches_event": true,
+            "matches_identity_and_event": true,
+            "conflicting_terms": [],
+            "entity_groups": {
+              "product": ["Pad Go 2r"]
+            },
+            "event_groups": {
+              "launch": ["launch"]
+            }
+          },
+          "context": [],
+          "reasons": ["entities_and_all_event_groups_in_authored_text"]
+        },
+        "content_evidence": {
+          "commentary_cues": [],
+          "creator_cues": [],
+          "promotion_cues": [],
+          "reporting_cues": ["announced"],
+          "contains_link": false,
+          "headline_copy": false,
+          "attributed_speech": false
+        },
+        "reasons": ["entities_and_all_event_groups_in_authored_text", "not_an_automatic_reaction_candidate"],
+        "classification_method": "deterministic_rules_with_abstention_not_verified_intent"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "platform": "youtube",
+      "status": "ok",
+      "returned_count": 3,
+      "metadata": {
+        "status": "ok",
+        "fixture": "synthetic-not-live-data"
+      }
+    },
+    {
+      "platform": "bluesky",
+      "status": "ok",
+      "returned_count": 1,
+      "metadata": {
+        "status": "ok",
+        "fixture": "synthetic-not-live-data"
+      }
+    }
+  ],
+  "counts": {
+    "returned": 4,
+    "observed_returned": 4,
+    "unique_nonempty": 4,
+    "eligible_reactions": 2,
+    "content_types": {
+      "reaction_candidate": 2,
+      "news_relay": 2
+    },
+    "event_relevance": {
+      "context_match": 2,
+      "event_match": 2
+    },
+    "removed": {},
+    "requested_sources_unavailable": 0,
+    "coverage_complete": true
+  },
+  "requests": [],
+  "schema_version": "2.0",
+  "rules_version": "event-quality-v2",
+  "generated_at": "2026-12-11T13:11:24.205161+00:00"
+}

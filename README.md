@@ -138,4 +138,5 @@ See [the Phase 2 backend status](docs/phase-2-backend.md).
 
 The FastAPI news and YouTube/Bluesky reaction backend is implemented independently
 of Streamlit. See [backend setup and endpoints](backend/README.md) and
-[reaction quality interpretation](docs/reaction-sources.md). No React frontend is included.
+[reaction quality interpretation](docs/reaction-sources.md). The React/Vite/Tailwind/Recharts frontend is now available; see
+[frontend setup and workflows](frontend/README.md).

@@ -41,7 +41,8 @@ canonical article URLs are rejected. `event_id` is a stable server-generated has
 of the canonical article URL; changing the event profile version changes its batch
 fingerprint, not the event ID. Identity query parameters remain significant.
 
-`MEDIALENS_API_CORS_ORIGINS` is empty by default. For a later local client, an
+`MEDIALENS_API_CORS_ORIGINS` is empty by default. The React client uses a Vite
+proxy locally, so it needs no CORS change. For a separately served client, an
 explicit value such as `http://localhost:5173` enables that origin. Wildcards,
 credentials and origin paths are rejected. This API currently has no client
 authentication, global rate limiting or job queue; bind it to loopback for local
