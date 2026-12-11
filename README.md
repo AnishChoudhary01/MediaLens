@@ -135,3 +135,6 @@ src.train_model` remains an explicit training tool and writes to `outputs`, not
 the bundled inference directory. It was **not run** during this stabilization.
 
 See [the proposed Phase 2 backend/API contract](docs/phase-2-backend.md).
+
+Prepared YouTube/Bluesky collection and event-quality adapters (not wired into the
+application) are documented in [reaction-sources.md](docs/reaction-sources.md).

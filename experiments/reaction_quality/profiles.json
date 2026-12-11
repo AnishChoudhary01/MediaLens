@@ -1,0 +1,313 @@
+[
+  {
+    "id": "india",
+    "title": "Strategic partnership to defence ties: Key outcomes of PM Modi's Czech Republic visit",
+    "url": "https://timesofindia.indiatimes.com/india/strategic-partnership-to-defence-ties-key-outcomes-of-pm-modis-czech-republic-visit/articleshow/136644062.cms",
+    "entity_groups": [
+      {
+        "name": "modi",
+        "aliases": [
+          "Modi",
+          "Narendra Modi",
+          "मोदी"
+        ]
+      },
+      {
+        "name": "czech",
+        "aliases": [
+          "Czech",
+          "Czech Republic",
+          "Prague",
+          "चेक",
+          "प्राग"
+        ]
+      }
+    ],
+    "event_groups": [
+      {
+        "name": "partnership",
+        "aliases": [
+          "strategic partnership",
+          "strategic ties",
+          "defence ties",
+          "defense ties",
+          "ties elevated",
+          "रणनीतिक साझेदारी",
+          "रणनीतिक संबंध"
+        ]
+      }
+    ],
+    "queries": [
+      "Modi Czech strategic partnership",
+      "मोदी चेक रणनीतिक साझेदारी"
+    ],
+    "minimum_entities": 2,
+    "excluded_topics": [
+      "US visa",
+      "Czech election"
+    ],
+    "version": "2",
+    "context_terms": [
+      "visit",
+      "partnership",
+      "Czech",
+      "defence",
+      "ties",
+      "Prague",
+      "यात्रा",
+      "साझेदारी"
+    ]
+  },
+  {
+    "id": "business",
+    "title": "FASTag queues at busy toll plazas could become a thing of the past; Centre prioritises barrier-free tolling at Bengaluru’s Electronic City and Attibele to tackle peak-hour and holiday congestion",
+    "url": "https://timesofindia.indiatimes.com/business/india-business/fastag-queues-at-busy-toll-plazas-could-become-a-thing-of-the-past-centre-prioritises-barrier-free-tolling-at-bengalurus-electronic-city-and-attibele-to-tackle-peak-hour-and-holiday-congestion/articleshow/136614726.cms",
+    "entity_groups": [
+      {
+        "name": "fastag",
+        "aliases": [
+          "FASTag",
+          "MLFF",
+          "फास्टैग"
+        ]
+      }
+    ],
+    "event_groups": [
+      {
+        "name": "location",
+        "aliases": [
+          "Bengaluru",
+          "Bangalore",
+          "Attibele",
+          "Electronic City",
+          "बेंगलुरु",
+          "बंगलुरु"
+        ]
+      },
+      {
+        "name": "barrier_free",
+        "aliases": [
+          "barrier free",
+          "multi lane free flow",
+          "MLFF",
+          "बैरियर फ्री"
+        ]
+      }
+    ],
+    "queries": [
+      "FASTag Bengaluru barrier free toll",
+      "फास्टैग बेंगलुरु टोल"
+    ],
+    "minimum_entities": 1,
+    "excluded_topics": [],
+    "version": "2",
+    "context_terms": [
+      "toll",
+      "FASTag",
+      "traffic",
+      "barrier",
+      "Bengaluru",
+      "Attibele",
+      "टोल"
+    ]
+  },
+  {
+    "id": "sports",
+    "title": "Gukesh loses crown, but not without a fight: How Sindarov survived 69-move test",
+    "url": "https://timesofindia.indiatimes.com/sports/chess/gukesh-loses-crown-but-not-without-a-fight-how-javokhir-sindarov-survived-69-move-test/articleshow/136640009.cms",
+    "entity_groups": [
+      {
+        "name": "gukesh",
+        "aliases": [
+          "Gukesh",
+          "गुकेश"
+        ]
+      },
+      {
+        "name": "sindarov",
+        "aliases": [
+          "Sindarov",
+          "सिंदरोव",
+          "सिंदारोव"
+        ]
+      }
+    ],
+    "event_groups": [
+      {
+        "name": "championship",
+        "aliases": [
+          "world championship",
+          "world champion",
+          "world title",
+          "crown",
+          "Game 13",
+          "विश्व चैंपियन",
+          "विश्व चैम्पियन",
+          "वर्ल्ड चैंपियन",
+          "world chess championship",
+          "world chess champion",
+          "world chess title",
+          "विश्व शतरंज चैंपियन"
+        ]
+      },
+      {
+        "name": "outcome",
+        "aliases": [
+          "lost",
+          "loses",
+          "losing",
+          "defeated",
+          "defeat",
+          "new world champion",
+          "new world chess champion",
+          "won the title",
+          "wins the title",
+          "crown",
+          "हारे",
+          "हार",
+          "नए विश्व चैंपियन",
+          "congratulations",
+          "congrats",
+          "crowned",
+          "won",
+          "defeating",
+          "बधाई"
+        ]
+      }
+    ],
+    "queries": [
+      "Gukesh Sindarov world championship",
+      "गुकेश सिंदरोव विश्व चैंपियन"
+    ],
+    "minimum_entities": 2,
+    "excluded_topics": [
+      "Ding Liren",
+      "2024 championship",
+      "in advance"
+    ],
+    "version": "3",
+    "context_terms": [
+      "Gukesh",
+      "Sindarov",
+      "chess",
+      "champion",
+      "crown",
+      "match",
+      "player",
+      "गुकेश",
+      "सिंदरोव"
+    ]
+  },
+  {
+    "id": "entertainment",
+    "title": "Javed Akhtar explains why Bollywood is chasing young audiences",
+    "url": "https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/javed-akhtar-explains-why-bollywood-is-chasing-young-audiences-says-their-growing-spending-power-shapes-film-trends-they-are-the-consumers/articleshow/136643703.cms",
+    "entity_groups": [
+      {
+        "name": "javed_akhtar",
+        "aliases": [
+          "Javed Akhtar",
+          "जावेद अख्तर"
+        ]
+      }
+    ],
+    "event_groups": [
+      {
+        "name": "young",
+        "aliases": [
+          "young",
+          "youth",
+          "younger",
+          "युवा"
+        ]
+      },
+      {
+        "name": "audience",
+        "aliases": [
+          "audience",
+          "audiences",
+          "consumers",
+          "दर्शक",
+          "दर्शकों"
+        ]
+      }
+    ],
+    "queries": [
+      "Javed Akhtar young audiences",
+      "जावेद अख्तर युवा दर्शक"
+    ],
+    "minimum_entities": 1,
+    "excluded_topics": [
+      "poetry",
+      "visa",
+      "Rafi",
+      "poet",
+      "Dubai"
+    ],
+    "version": "2",
+    "context_terms": [
+      "audience",
+      "films",
+      "cinema",
+      "young",
+      "consumers",
+      "दर्शक",
+      "फिल्म",
+      "Bollywood"
+    ]
+  },
+  {
+    "id": "tech",
+    "title": "OnePlus Pad Go 2r with 2.4K display and Smart Stylus launches in India, starts at Rs 27,999",
+    "url": "https://timesofindia.indiatimes.com/technology/mobiles-tabs/oneplus-pad-go-2r-with-2-4k-display-and-smart-stylus-launches-in-india-starts-at-rs-27999/articleshow/136585336.cms",
+    "entity_groups": [
+      {
+        "name": "pad_go_2r",
+        "aliases": [
+          "OnePlus Pad Go 2r",
+          "Pad Go 2r",
+          "OnePlusPadGo2r",
+          "वनप्लस पैड गो 2r"
+        ]
+      }
+    ],
+    "event_groups": [
+      {
+        "name": "launch",
+        "aliases": [
+          "launch",
+          "launches",
+          "launched",
+          "unboxing",
+          "review",
+          "introduces",
+          "official",
+          "लॉन्च"
+        ]
+      }
+    ],
+    "queries": [
+      "OnePlus Pad Go 2r",
+      "वनप्लस पैड गो"
+    ],
+    "minimum_entities": 1,
+    "excluded_topics": [
+      "Pad Go 2r Lite",
+      "Pad Go 2 Lite"
+    ],
+    "version": "2",
+    "context_terms": [
+      "tablet",
+      "battery",
+      "CPU",
+      "price",
+      "stylus",
+      "charging",
+      "tab",
+      "display",
+      "features",
+      "कीमत",
+      "बैटरी"
+    ]
+  }
+]

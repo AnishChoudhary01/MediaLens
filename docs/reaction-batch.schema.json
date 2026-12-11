@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medialens.invalid/contracts/reaction-batch-v2.json",
+  "title": "MediaLens reaction collection batch v2",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "rules_version",
+    "generated_at",
+    "event",
+    "status",
+    "records",
+    "sources",
+    "counts",
+    "requests"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "rules_version": {
+      "const": "event-quality-v2"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "url",
+        "entity_groups",
+        "event_groups",
+        "queries",
+        "fingerprint"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string"
+        },
+        "entity_groups": {
+          "type": "array",
+          "minItems": 1
+        },
+        "event_groups": {
+          "type": "array",
+          "minItems": 1
+        },
+        "queries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "empty",
+        "insufficient_reactions",
+        "partial",
+        "blocked",
+        "failed"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "platform",
+          "reaction_id",
+          "headline_id",
+          "original_text",
+          "created_at",
+          "source_url",
+          "quality"
+        ],
+        "properties": {
+          "platform": {
+            "enum": [
+              "youtube",
+              "bluesky"
+            ]
+          },
+          "reaction_id": {
+            "type": "string"
+          },
+          "headline_id": {
+            "type": "string"
+          },
+          "original_text": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "context_url": {
+            "type": "string"
+          },
+          "context_title": {
+            "type": "string"
+          },
+          "channel_name": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "collected_at": {
+            "type": "string"
+          },
+          "context_origin": {
+            "type": "string"
+          },
+          "quoted_text": {
+            "type": "string"
+          },
+          "record_kind": {
+            "type": "string"
+          },
+          "language_label": {
+            "type": "string"
+          },
+          "likes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "replies": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "reposts": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "quotes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "embedded_titles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "external_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "declared_languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "language_evidence": {
+            "type": "object"
+          },
+          "relevance": {
+            "type": "object"
+          },
+          "quality": {
+            "type": "object",
+            "required": [
+              "rules_version",
+              "event_relevance",
+              "content_type",
+              "eligible_reaction",
+              "needs_review",
+              "event_evidence",
+              "content_evidence",
+              "reasons",
+              "classification_method"
+            ],
+            "properties": {
+              "rules_version": {
+                "const": "event-quality-v2"
+              },
+              "event_relevance": {
+                "enum": [
+                  "event_match",
+                  "context_match",
+                  "related_entity",
+                  "off_topic",
+                  "uncertain"
+                ]
+              },
+              "content_type": {
+                "enum": [
+                  "reaction_candidate",
+                  "news_relay",
+                  "mixed_news_and_reaction",
+                  "creator_feedback",
+                  "personal_request",
+                  "promotion",
+                  "repost",
+                  "uncertain"
+                ]
+              },
+              "eligible_reaction": {
+                "type": "boolean"
+              },
+              "needs_review": {
+                "type": "boolean"
+              },
+              "event_evidence": {
+                "type": "object"
+              },
+              "content_evidence": {
+                "type": "object"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "classification_method": {
+                "const": "deterministic_rules_with_abstention_not_verified_intent"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "eligible_reaction": {
+                      "const": true
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "event_relevance": {
+                      "enum": [
+                        "event_match",
+                        "context_match"
+                      ]
+                    },
+                    "content_type": {
+                      "const": "reaction_candidate"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "platform",
+          "status",
+          "returned_count",
+          "metadata"
+        ],
+        "properties": {
+          "platform": {
+            "enum": [
+              "youtube",
+              "bluesky"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "returned_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "metadata": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "returned",
+        "observed_returned",
+        "unique_nonempty",
+        "eligible_reactions",
+        "content_types",
+        "event_relevance",
+        "removed",
+        "requested_sources_unavailable",
+        "coverage_complete"
+      ],
+      "properties": {
+        "returned": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "observed_returned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_nonempty": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eligible_reactions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_types": {
+          "type": "object"
+        },
+        "event_relevance": {
+          "type": "object"
+        },
+        "removed": {
+          "type": "object"
+        },
+        "requested_sources_unavailable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage_complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "requests": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,3 +1,8 @@
+import os
+
+# Automated Streamlit/notebook plot tests must not create Tk objects on worker threads.
+os.environ["MPLBACKEND"] = "Agg"
+
 import requests
 import pytest
 
