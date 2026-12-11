@@ -1,0 +1,21 @@
+{
+  "id": "sentiment-v1",
+  "description": "Existing Sentiment140 TF-IDF + LinearSVC; copied unchanged, not retrained. Binary sentiment, not agreement or fact checking.",
+  "python": "3.12",
+  "labels": {
+    "0": "Negative",
+    "2": "Positive"
+  },
+  "runtime": {
+    "scikit-learn": "1.4.2",
+    "numpy": "1.26.4",
+    "scipy": "1.13.0",
+    "joblib": "1.4.0"
+  },
+  "sha256": {
+    "sentiment_model.pkl": "e6fb19c3df7509d93a2131904e79f09b2e28cafb45d8bc7374322dd17b1563cf",
+    "tfidf_vectorizer.pkl": "6f9435f8a1cd272ac536c6b65ac25bf4b09594e54afd0d549105d473b430011b"
+  },
+  "validation_accuracy": 0.7638125,
+  "validation_samples": 80000
+}

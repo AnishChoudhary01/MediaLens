@@ -1,0 +1,15 @@
+-r requirements-core.in
+# Temporary reference UI, existing notebooks, reports and development tools.
+streamlit==1.51.0
+matplotlib==3.8.3
+seaborn==0.13.2
+wordcloud==1.9.4
+Pillow==10.4.0
+python-docx==1.2.0
+ipykernel==6.30.1
+nbclient==0.10.2
+nbformat==5.10.4
+pytest==8.4.2
+ruff==0.14.4
+setuptools==80.9.0
+wheel==0.45.1

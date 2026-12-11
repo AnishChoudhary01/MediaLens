@@ -1,5 +1,6 @@
 # Python virtual environments
 .venv/
+.venv*/
 venv/
 
 # Data files
@@ -16,6 +17,7 @@ __pycache__/
 # Environment files
 .env
 .env.*
+!.env.example
 *.env
 .envrc
 
@@ -59,3 +61,7 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
+
+# Trusted existing inference artifacts are deliberately versioned.
+!models/sentiment-v1/sentiment_model.pkl
+!models/sentiment-v1/tfidf_vectorizer.pkl

@@ -1,41 +1,84 @@
-# src/test_model.py
-import os
-import joblib
+"""Legacy batch entry point. Import-safe; pytest tests live under tests/."""
+
+import argparse
+import sys
+from pathlib import Path
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import pandas as pd
-from preprocess import preprocess_custom
 
-MODEL_DIR = "outputs/model"
-model = joblib.load(os.path.join(MODEL_DIR, "sentiment_model.pkl"))
-tfidf = joblib.load(os.path.join(MODEL_DIR, "tfidf_vectorizer.pkl"))
+from src.config import get_settings, project_path
+from src.errors import MediaLensError, ValidationError
+from src.predict_sentiment import predict_sentiment
+from src.preprocess import MAX_BATCH_SIZE, preprocess_custom
 
-label_map = {0:"negative",1:"neutral",2:"positive"}
 
-# Test on your 500 tweets
-tweets_path = "data/tweets/my_collected_tweets.csv"
-tweets = preprocess_custom(tweets_path, text_col="text")
-tweets_tfidf = tfidf.transform(tweets["clean_text"])
-preds = model.predict(tweets_tfidf)
-tweets["predicted_sentiment"] = [label_map[p] for p in preds]
-os.makedirs("outputs", exist_ok=True)
-tweets.to_csv("outputs/tweets_with_sentiment.csv", index=False)
-print("Saved outputs/tweets_with_sentiment.csv")
+def predict_csv(input_path, output_path, text_col="text"):
+    input_path, output_path = project_path(input_path), project_path(output_path)
+    if not input_path.is_file():
+        raise ValidationError(f"Input CSV not found: {input_path}")
+    try:
+        frame = preprocess_custom(input_path, text_col)
+    except (OSError, pd.errors.ParserError, pd.errors.EmptyDataError) as error:
+        raise ValidationError("Could not read the input CSV.") from error
+    labels = []
+    for offset in range(0, len(frame), MAX_BATCH_SIZE):
+        try:
+            labels.extend(
+                predict_sentiment(frame[text_col].iloc[offset : offset + MAX_BATCH_SIZE].tolist())[
+                    "sentiment"
+                ].tolist()
+            )
+        except ValidationError as error:
+            raise ValidationError(f"Invalid batch starting at CSV data row {offset + 1}: {error}") from error
+    frame["predicted_sentiment"] = labels
+    # Validate the entire batch before publishing any output.
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(output_path, index=False)
+    return frame
 
-# Test on news headlines
-# (ensure your news file exists; change path if needed)
-news_path = None
-# find latest news folder in data/news
-for d in os.listdir("data/news"):
-    candidate = os.path.join("data/news", d, "all_news.csv")
-    if os.path.exists(candidate):
-        news_path = candidate
-        break
 
-if news_path is None:
-    print("No news file found under data/news/. Run scrape_news_by_topic.py or place all_news.csv accordingly.")
-else:
-    news = preprocess_custom(news_path, text_col="title")
-    news_tfidf = tfidf.transform(news["clean_text"])
-    news_preds = model.predict(news_tfidf)
-    news["predicted_sentiment"] = [label_map[p] for p in news_preds]
-    news.to_csv("outputs/news_with_sentiment.csv", index=False)
-    print("Saved outputs/news_with_sentiment.csv")
+def run_batch(tweets_path=None, news_path=None, output_dir=None):
+    settings = get_settings()
+    output = project_path(output_dir) if output_dir else settings.output_dir
+    explicit = tweets_path is not None or news_path is not None
+    jobs = []
+    if tweets_path is not None:
+        jobs.append((tweets_path, "text", "tweets_with_sentiment.csv"))
+    elif not explicit and (settings.data_dir / "tweets/my_collected_tweets.csv").is_file():
+        jobs.append(
+            (settings.data_dir / "tweets/my_collected_tweets.csv", "text", "tweets_with_sentiment.csv")
+        )
+    if news_path is not None:
+        jobs.append((news_path, "title", "news_with_sentiment.csv"))
+    elif not explicit:
+        candidates = sorted(
+            settings.data_dir.glob("news/*/all_news.csv"),
+            key=lambda p: (p.stat().st_mtime_ns, str(p)),
+            reverse=True,
+        )
+        if candidates:
+            jobs.append((candidates[0], "title", "news_with_sentiment.csv"))
+    if not jobs:
+        raise ValidationError("No batch inputs found. Supply --tweets and/or --news CSV paths.")
+    return {name: predict_csv(path, output / name, column) for path, column, name in jobs}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tweets")
+    parser.add_argument("--news")
+    parser.add_argument("--output-dir")
+    args = parser.parse_args(argv)
+    try:
+        outputs = run_batch(args.tweets, args.news, args.output_dir)
+    except MediaLensError as error:
+        parser.exit(1, f"{error}\n")
+    for name, frame in outputs.items():
+        print(f"Saved {name}: {len(frame)} rows")
+
+
+if __name__ == "__main__":
+    main()

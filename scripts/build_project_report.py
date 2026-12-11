@@ -203,7 +203,7 @@ def build_report():
         [
             ("1. Data ingestion", "Sentiment140 CSV", "Read 1.6M tweets with target, ids, date, flag, user, and text fields.", "Raw labeled DataFrame."),
             ("2. Text cleaning", "Raw tweet text", "Remove URLs, mentions, hash marks, non-letters, repeated whitespace; lowercase and strip.", "clean_text column."),
-            ("3. Label mapping", "Target values 0/2/4", "Map negative=0, neutral=1, positive=2. In the available dataset, only negative and positive are present.", "Numeric labels."),
+            ("3. Label mapping", "Target values 0/2/4", "Keep binary labels negative=0 and positive=2. Neutral/unknown source labels are excluded.", "Numeric labels."),
             ("4. Sampling and split", "Clean labeled data", "Sample 400,000 rows in production training and split 80/20 with stratification.", "Train and validation sets."),
             ("5. Feature extraction", "Clean text", "Transform text into sparse TF-IDF features using word n-grams.", "TF-IDF matrix."),
             ("6. Model fitting", "TF-IDF train matrix", "Train LinearSVC with class balancing.", "sentiment_model.pkl."),
@@ -231,7 +231,7 @@ def build_report():
             ("flag", "Query flag from dataset.", "Not used for training."),
             ("user", "Tweet author/user field.", "Excluded to avoid user-specific leakage."),
             ("text", "Original tweet text.", "Primary input text for cleaning and modeling."),
-            ("sentiment", "Derived category.", "negative, neutral, positive label name."),
+            ("sentiment", "Derived category.", "negative or positive label name."),
             ("clean_text", "Derived cleaned text.", "Final feature input for TF-IDF."),
         ],
         [Inches(1.25), Inches(2.35), Inches(3.05)],
@@ -403,7 +403,7 @@ def build_report():
             ("3", "Clean new tweet text.", "clean_text in src/preprocess.py"),
             ("4", "Vectorize cleaned tweet text.", "vectorizer.transform"),
             ("5", "Predict class ids.", "model.predict"),
-            ("6", "Map ids to user-facing labels.", "Disagree, Neutral, Agree"),
+            ("6", "Map ids to user-facing labels.", "Negative, Positive"),
         ],
         [Inches(0.6), Inches(3.6), Inches(2.35)],
     )
@@ -478,9 +478,9 @@ def build_report():
     add_bullets(
         doc,
         [
-            "The loaded Sentiment140 data contains negative and positive labels only; neutral support exists in code but is not represented in the observed training data.",
-            "The user-facing app maps negative/positive model outputs to Disagree/Agree, which is useful for opinion framing but should be explained carefully because the model is trained on sentiment rather than factual agreement.",
-            "Twitter/X access depends on a bearer token and API availability; the token should be moved from source code into an environment variable before sharing.",
+            "The current pipeline is binary: Negative and Positive. Unsupported Neutral predictions are not offered.",
+            "The model predicts sentiment, not factual agreement. User-facing labels are Negative and Positive.",
+            "Twitter/X access depends on a bearer token loaded from the project .env or process environment and appropriate API access.",
             "Times of India scraping relies on page structure and may need maintenance if selectors or URL patterns change.",
             "A stronger future model could use transformer embeddings or a fine-tuned language model, but the current TF-IDF + LinearSVC approach is transparent, fast, and reproducible.",
         ],

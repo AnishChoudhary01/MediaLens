@@ -4,7 +4,7 @@ import streamlit as st
 import matplotlib.pyplot as plt
 import pandas as pd
 import random
-import tweepy
+from src.errors import MediaLensError
 from datetime import datetime
 
 # Import your source modules
@@ -32,7 +32,11 @@ category = st.selectbox(
 # 2️⃣ Auto-refresh News
 # -------------------------------
 unique_category = category + f"?t={random.randint(1, 9999)}"
-news_list = fetch_top_news(category)
+try:
+    news_list = fetch_top_news(category)
+except MediaLensError as error:
+    st.error(str(error))
+    st.stop()
 
 # -------------------------------
 # 3️⃣ Display Top News
@@ -64,16 +68,8 @@ if news_list:
         try:
             with st.spinner("Fetching related tweets..."):
                 tweets_df = fetch_tweets(selected_news["title"], count=100)
-        except RuntimeError as error:
+        except MediaLensError as error:
             st.error(str(error))
-            st.info("Set X_BEARER_TOKEN to a bearer token from an X developer App attached to a Project, then restart Streamlit.")
-            st.stop()
-        except tweepy.Forbidden:
-            st.error("X API rejected this bearer token with 403 Forbidden.")
-            st.info("Use a bearer token from an X developer App that is attached to a Project, then restart Streamlit.")
-            st.stop()
-        except tweepy.TweepyException as error:
-            st.error(f"Could not fetch tweets from X: {error}")
             st.stop()
 
         if len(tweets_df) == 0:
@@ -81,8 +77,12 @@ if news_list:
         else:
             st.success(f"Fetched {len(tweets_df)} tweets successfully.")
             
-            # Predict sentiment (Agree / Disagree / Neutral)
-            results = predict_sentiment(tweets_df["text"].tolist())
+            # Predict binary sentiment (Positive / Negative)
+            try:
+                results = predict_sentiment(tweets_df["text"].tolist())
+            except MediaLensError as error:
+                st.error(str(error))
+                st.stop()
             combined = pd.concat([tweets_df, results["sentiment"]], axis=1)
 
             # -------------------------------
