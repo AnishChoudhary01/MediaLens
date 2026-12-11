@@ -1,0 +1,61 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Data files
+data/
+*.csv
+*.zip
+*.h5
+*.pkl
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment files
+.env
+.env.*
+*.env
+.envrc
+
+# Credentials and local service configuration
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+*service-account*.json
+.aws/
+.ssh/
+.streamlit/secrets.toml
+
+# Additional Python environments, caches and packaging output
+env/
+ENV/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.pyo
+*.egg-info/
+.eggs/
+build/
+dist/
+.coverage
+.coverage.*
+htmlcov/
+
+# Dependencies and generated project output
+node_modules/
+outputs/
+*.log
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
