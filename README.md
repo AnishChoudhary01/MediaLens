@@ -134,7 +134,8 @@ Sentiment140 is only needed for EDA or explicit future training. `python -m
 src.train_model` remains an explicit training tool and writes to `outputs`, not
 the bundled inference directory. It was **not run** during this stabilization.
 
-See [the proposed Phase 2 backend/API contract](docs/phase-2-backend.md).
+See [the Phase 2 backend status](docs/phase-2-backend.md).
 
-Prepared YouTube/Bluesky collection and event-quality adapters (not wired into the
-application) are documented in [reaction-sources.md](docs/reaction-sources.md).
+The FastAPI news and YouTube/Bluesky reaction backend is implemented independently
+of Streamlit. See [backend setup and endpoints](backend/README.md) and
+[reaction quality interpretation](docs/reaction-sources.md). No React frontend is included.

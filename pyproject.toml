@@ -13,7 +13,10 @@ dynamic = ["dependencies"]
 dependencies = {file = ["requirements-core.in"]}
 
 [tool.setuptools.packages.find]
-include = ["src*"]
+include = ["src*", "backend*"]
+
+[tool.setuptools.package-data]
+backend = ["config/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -23,7 +26,7 @@ markers = ["integration: uses the trusted bundled model artifacts"]
 [tool.ruff]
 target-version = "py312"
 line-length = 110
-include = ["src/**/*.py", "tests/**/*.py"]
+include = ["src/**/*.py", "backend/**/*.py", "tests/**/*.py"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]

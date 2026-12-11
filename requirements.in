@@ -1,4 +1,6 @@
 -r requirements-core.in
+-r backend/requirements.in
+httpx==0.29.0
 # Temporary reference UI, existing notebooks, reports and development tools.
 streamlit==1.51.0
 matplotlib==3.8.3
