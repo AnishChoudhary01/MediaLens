@@ -1,0 +1,7 @@
+# Standalone experiment dependencies. Compatible with the existing pinned environment.
+requests==2.32.5
+python-dotenv==1.2.1
+langid==1.1.6
+# Existing TOI headline collector only (no sentiment/model imports).
+beautifulsoup4==4.14.2
+numpy==1.26.4

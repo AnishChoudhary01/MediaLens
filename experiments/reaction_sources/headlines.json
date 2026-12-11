@@ -1,0 +1,149 @@
+[
+  {
+    "id": "india",
+    "category": "india",
+    "contains": [
+      "modi",
+      "czech"
+    ],
+    "search_query": "Modi Czech",
+    "hindi_query": "मोदी चेक गणराज्य",
+    "anchors": [
+      "Modi",
+      "Czech",
+      "मोदी",
+      "चेक"
+    ],
+    "title": "Strategic partnership to defence ties: Key outcomes of PM Modi's Czech Republic visit",
+    "link": "https://timesofindia.indiatimes.com/india/strategic-partnership-to-defence-ties-key-outcomes-of-pm-modis-czech-republic-visit/articleshow/136644062.cms",
+    "published_at": "2026-12-11T11:15:00+05:30",
+    "selected_at": "2026-12-11T07:02:48.500699+00:00",
+    "selection_method": "Manual topic choices, verified against actual existing TOI collector results",
+    "recency_verified": true,
+    "event_terms": [
+      "strategic",
+      "partnership",
+      "visit",
+      "prague",
+      "defence",
+      "साझेदारी",
+      "यात्रा"
+    ]
+  },
+  {
+    "id": "business",
+    "category": "business",
+    "contains": [
+      "fastag"
+    ],
+    "search_query": "FASTag Bengaluru barrier free toll",
+    "hindi_query": "फास्टैग बेंगलुरु टोल",
+    "anchors": [
+      "FASTag",
+      "toll",
+      "फास्टैग",
+      "टोल"
+    ],
+    "title": "FASTag queues at busy toll plazas could become a thing of the past; Centre prioritises barrier-free tolling at Bengaluru’s Electronic City and Attibele to tackle peak-hour and holiday congestion",
+    "link": "https://timesofindia.indiatimes.com/business/india-business/fastag-queues-at-busy-toll-plazas-could-become-a-thing-of-the-past-centre-prioritises-barrier-free-tolling-at-bengalurus-electronic-city-and-attibele-to-tackle-peak-hour-and-holiday-congestion/articleshow/136614726.cms",
+    "published_at": "2026-12-11T10:05:00+05:30",
+    "selected_at": "2026-12-11T07:02:52.610982+00:00",
+    "selection_method": "Manual topic choices, verified against actual existing TOI collector results",
+    "recency_verified": true,
+    "event_terms": [
+      "bengaluru",
+      "bangalore",
+      "attibele",
+      "electronic city",
+      "बेंगलुरु",
+      "बंगलुरु"
+    ]
+  },
+  {
+    "id": "sports",
+    "category": "sports",
+    "contains": [
+      "gukesh",
+      "sindarov"
+    ],
+    "search_query": "Gukesh Sindarov",
+    "hindi_query": "गुकेश सिंदरोव",
+    "anchors": [
+      "Gukesh",
+      "Sindarov",
+      "गुकेश",
+      "सिंदरोव"
+    ],
+    "title": "Gukesh loses crown, but not without a fight: How Sindarov survived 69-move test",
+    "link": "https://timesofindia.indiatimes.com/sports/chess/gukesh-loses-crown-but-not-without-a-fight-how-javokhir-sindarov-survived-69-move-test/articleshow/136640009.cms",
+    "published_at": "2026-12-11T07:14:00+05:30",
+    "selected_at": "2026-12-11T07:02:56.757296+00:00",
+    "selection_method": "Manual topic choices, verified against actual existing TOI collector results",
+    "recency_verified": true,
+    "event_terms": [
+      "world",
+      "champion",
+      "crown",
+      "title",
+      "final",
+      "विश्व",
+      "वर्ल्ड"
+    ]
+  },
+  {
+    "id": "entertainment",
+    "category": "entertainment",
+    "contains": [
+      "javed",
+      "akhtar"
+    ],
+    "search_query": "Javed Akhtar young audiences",
+    "hindi_query": "जावेद अख्तर युवा दर्शक",
+    "anchors": [
+      "Javed",
+      "Akhtar",
+      "Bollywood",
+      "जावेद",
+      "अख्तर"
+    ],
+    "title": "Javed Akhtar explains why Bollywood is chasing young audiences",
+    "link": "https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/javed-akhtar-explains-why-bollywood-is-chasing-young-audiences-says-their-growing-spending-power-shapes-film-trends-they-are-the-consumers/articleshow/136643703.cms",
+    "published_at": "2026-12-11T10:48:00+05:30",
+    "selected_at": "2026-12-11T07:03:00.104646+00:00",
+    "selection_method": "Manual topic choices, verified against actual existing TOI collector results",
+    "recency_verified": true,
+    "event_terms": [
+      "audience",
+      "consumer",
+      "creative crisis",
+      "young audiences",
+      "दर्शक",
+      "युवा"
+    ]
+  },
+  {
+    "id": "tech",
+    "category": "tech",
+    "contains": [
+      "oneplus",
+      "pad"
+    ],
+    "search_query": "OnePlus Pad Go 2r",
+    "hindi_query": "वनप्लस पैड गो",
+    "anchors": [
+      "OnePlus",
+      "Pad Go",
+      "2r",
+      "वनप्लस"
+    ],
+    "title": "OnePlus Pad Go 2r with 2.4K display and Smart Stylus launches in India, starts at Rs 27,999",
+    "link": "https://timesofindia.indiatimes.com/technology/mobiles-tabs/oneplus-pad-go-2r-with-2-4k-display-and-smart-stylus-launches-in-india-starts-at-rs-27999/articleshow/136585336.cms",
+    "published_at": "2026-12-09T13:37:00+05:30",
+    "selected_at": "2026-12-11T07:03:03.417601+00:00",
+    "selection_method": "Manual topic choices, verified against actual existing TOI collector results",
+    "recency_verified": true,
+    "event_terms": [
+      "2r"
+    ]
+  }
+]
