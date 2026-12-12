@@ -1,4 +1,5 @@
 import type { Analysis, Batch, CollectionRequest, Event, News, ReactionKey } from './types'
+import { canAnalyzePlatform } from './analyticsPolicy'
 
 const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 export class ApiError extends Error {
@@ -96,6 +97,11 @@ export const api = {
       onCollectionId,
     ) as Promise<Batch>,
   analyze: async (collection_id: string, reviewed_reactions: ReactionKey[]): Promise<Analysis> => {
+    if (reviewed_reactions.some((record) => !canAnalyzePlatform(record.platform))) {
+      throw new ApiError(
+        'YouTube is available for source inspection only. Select reviewed Bluesky reactions for analytics.',
+      )
+    }
     const value = await request('/api/v1/sentiment/analyze', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -112,6 +118,7 @@ export const api = {
         outcome.status === 'skipped'
           ? outcome.sentiment === null
           : outcome.status === 'analyzed' &&
+            canAnalyzePlatform(outcome.platform) &&
             ['Positive', 'Negative'].includes(outcome.sentiment || '') &&
             outcome.reviewed === true &&
             outcome.english_validation === 'accepted',

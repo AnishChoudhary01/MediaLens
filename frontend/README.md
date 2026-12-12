@@ -1,6 +1,6 @@
-# MediaLens React client
+# MediaLens React client — Electric Bento
 
-React + TypeScript, Vite, Tailwind CSS and Recharts. Uses the existing FastAPI news
+React + TypeScript, Vite, Tailwind CSS, Motion and Recharts. Uses the existing FastAPI news
 and official YouTube/Bluesky reaction endpoints. The Streamlit reference is retained.
 The existing binary sentiment model is connected through an explicit, review-gated
 FastAPI analysis action; it has not been retrained.
@@ -63,9 +63,11 @@ Eligibility and human-review requirements remain independent. Eligible candidate
 may need review. News relays, mixed content, reposts and uncertain records remain
 available. No review flag does not mean a human has reviewed a record. Unknown
 source counts stay unknown. Partial/blocked/failed batch responses are rendered
-even when the API returns HTTP 429/502/503. The collection chart shows retained-record
-eligibility; a separate opt-in sentiment chart shows Positive/Negative counts only
-for the analyzed subset, without confidence, consensus or representativeness claims.
+even when the API returns HTTP 429/502/503. The collection donut shows Bluesky-only retained-record eligibility; a separate
+opt-in horizontal sentiment chart shows Positive/Negative counts only for the
+reviewed, English-validated Bluesky subset, without confidence, consensus or
+representativeness claims. YouTube stays available for collection and source
+inspection; its records cannot be selected for derived analytics in this client.
 
 Collection waits at most three minutes in the browser; the server may continue
 working after a browser timeout/disconnection. The message explicitly explains
@@ -138,3 +140,33 @@ Model failure preserves the displayed collection and review selection. Model lab
 are sentiment, not agreement/fact verification. Existing artifact/runtime pins apply.
 
 See [sentiment validation and limitations](../docs/sentiment-validation.md).
+
+## Electric Bento design and policy boundary
+
+The light Electric Bento system uses electric violet #5030E5, lime #C8F65D,
+charcoal #18181B, lavender #E2D9FF, white cards and a #F4F3F8 canvas. Space Grotesk
+headings/numbers and Inter body text are self-hosted through pinned Fontsource
+packages. Their OFL notices ship under public/licenses. The lens mark, favicon
+and editorial fallback artwork are original SVGs; illustrations are not article
+photos. The current API provides neither article imagery nor publication dates,
+so cards explicitly say publication time is unavailable.
+
+Desktop navigation collapses; mobile navigation has a keyboard-contained drawer.
+Motion handles restrained entry/stagger/counter interactions. Reduced-motion
+preferences suppress transforms and chart animation; focus remains visible.
+
+The frontend conservatively limits **derived analytics and prediction requests to
+Bluesky**. YouTube collection, original records, quality flags and diagnostics are
+still available. YouTube review controls are disabled with an explanation, and the
+API client rejects YouTube/mixed-platform analysis selections before sending them.
+No backend endpoint, model or API contract was changed. This is a client presentation
+boundary, not a server-side policy authorization system or a claim that hosted
+analytics have provider approval. Backend enforcement/authorization remains future
+work if deployment is requested.
+
+Existing sentiment browser fixtures now explicitly use synthetic Bluesky records
+to test the permitted path. New tests cover the inspection-only YouTube path.
+The application never imports those fixtures or displays fallback analytics.
+
+See [the redesign report and actual validation](../docs/electric-bento-validation.md)
+for modified files, dependencies, screenshots and limitations.

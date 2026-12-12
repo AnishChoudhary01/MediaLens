@@ -48,7 +48,7 @@ export default function CollectionPanel({
         <span className="eyebrow">YOUR COLLECTION</span>
         <Radio size={17} />
       </div>
-      <h2 id="collection-title">Listen to the conversation</h2>
+      <h2 id="collection-title">Bring the conversation into focus.</h2>
       <p className="muted">Collect public comments and posts around one reviewed event.</p>
       <div className={`selected-event ${selected ? 'has-event' : ''}`}>
         <span className="eyebrow">SELECTED EVENT</span>
@@ -71,7 +71,13 @@ export default function CollectionPanel({
         {(['youtube', 'bluesky'] as Platform[]).map((platform) => (
           <label className={`source-option ${sources.includes(platform) ? 'checked' : ''}`} key={platform}>
             <span className={`source-icon ${platform}`}>
-              {platform === 'youtube' ? <SquarePlay size={21} /> : <span aria-hidden="true">🦋</span>}
+              {platform === 'youtube' ? (
+                <SquarePlay size={21} />
+              ) : (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 10C8 4 3 2 2 5c-2 5 2 8 6 8-5 2-5 6-2 7 2 1 5-2 6-5 1 3 4 6 6 5 3-1 3-5-2-7 4 0 8-3 6-8-1-3-6-1-10 5Z" />
+                </svg>
+              )}
             </span>
             <span>
               <strong>{platform === 'youtube' ? 'YouTube' : 'Bluesky'}</strong>
@@ -145,6 +151,11 @@ export default function CollectionPanel({
           </>
         )}
       </button>
+      {busy && (
+        <div className="collection-progress" role="status">
+          Waiting for official sources · no automatic retries
+        </div>
+      )}
       <p className="collection-footnote">
         {busy
           ? 'This may take a few minutes. Please keep this page open; no automatic retries are made.'

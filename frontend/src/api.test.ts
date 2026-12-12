@@ -103,7 +103,7 @@ describe('bounds and safe display', () => {
 
 describe('reviewed English sentiment contract', () => {
   const token = 'a'.repeat(32)
-  const keys = [{ platform: 'youtube' as const, reaction_id: fixture.records[0].reaction_id }]
+  const keys = [{ platform: 'bluesky' as const, reaction_id: fixture.records[0].reaction_id }]
   function result(label: string | null = 'Positive') {
     return {
       collection_id: token,
@@ -111,10 +111,10 @@ describe('reviewed English sentiment contract', () => {
       model_id: 'sentiment-v1',
       policy_version: 'reviewed-english-v1',
       generated_at: fixture.generated_at,
-      batch: fixture,
+      batch: { ...fixture, records: fixture.records.map((r) => ({ ...r, platform: 'bluesky' })) },
       counts: { total: 4, eligible: 2, reviewed: 1, analyzed: 1, skipped: 3, Positive: 1, Negative: 0 },
       outcomes: fixture.records.map((r, i) => ({
-        platform: r.platform,
+        platform: 'bluesky',
         reaction_id: r.reaction_id,
         status: i === 0 ? 'analyzed' : 'skipped',
         sentiment: i === 0 ? label : null,
@@ -174,5 +174,23 @@ describe('reviewed English sentiment contract', () => {
       status: 503,
       requestId: 'unit-model-failure',
     })
+  })
+})
+
+describe('provider-separated analytics presentation', () => {
+  it('blocks YouTube analysis before any request is sent', async () => {
+    await expect(
+      api.analyze('a'.repeat(32), [{ platform: 'youtube', reaction_id: 'synthetic' }]),
+    ).rejects.toThrow('source inspection only')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+  it('blocks mixed-provider inference rather than pooling sources', async () => {
+    await expect(
+      api.analyze('a'.repeat(32), [
+        { platform: 'bluesky', reaction_id: 'one' },
+        { platform: 'youtube', reaction_id: 'two' },
+      ]),
+    ).rejects.toThrow('source inspection only')
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })

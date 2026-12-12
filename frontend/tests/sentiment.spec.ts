@@ -1,6 +1,18 @@
 // Synthetic browser boundary fixtures; actual model inference is tested in Python and the live smoke.
 import { test, expect, type Page } from '@playwright/test'
-import fixture from './fixture-batch.json' with { type: 'json' }
+import baseFixture from './fixture-batch.json' with { type: 'json' }
+// Explicitly synthetic Bluesky-only fixture for the permitted analytics path.
+const fixture = {
+  ...baseFixture,
+  records: baseFixture.records.map((r) => ({
+    ...r,
+    reaction_id: `${r.platform}-${r.reaction_id}`,
+    platform: 'bluesky' as const,
+  })),
+  sources: [
+    { platform: 'bluesky', status: 'ok', returned_count: 4, metadata: { fixture: 'synthetic-not-live' } },
+  ],
+}
 
 const token = 's'.repeat(32)
 const event = {

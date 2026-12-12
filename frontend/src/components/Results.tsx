@@ -1,5 +1,20 @@
 import { useRef, useState } from 'react'
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import { m, useReducedMotion } from 'motion/react'
+import { canAnalyzePlatform } from '../analyticsPolicy'
+import { LensMark } from './Brand'
+import AnimatedNumber from './AnimatedNumber'
 import {
   ArrowUpRight,
   CheckCheck,
@@ -61,7 +76,7 @@ function RecordCard({
       </div>
       <p className="original-text">{record.original_text}</p>
       <div className="tags">
-        <span className={`tag ${record.quality.eligible_reaction ? 'green' : 'neutral'}`}>
+        <span className={`tag ${record.quality.eligible_reaction ? 'violet' : 'neutral'}`}>
           {record.quality.eligible_reaction ? 'Eligible candidate' : 'Not eligible'}
         </span>
         <span className="tag neutral">{humanize(record.quality.content_type)}</span>
@@ -90,14 +105,16 @@ function RecordCard({
           <input
             type="checkbox"
             checked={reviewed}
-            disabled={!canReview || busy}
+            disabled={!canReview || busy || !canAnalyzePlatform(record.platform)}
             onChange={onReview}
             aria-label={`Review reaction ${record.platform} ${record.reaction_id}`}
           />
           <span>
             I reviewed this reaction and its event context.
             <small>
-              Explicit selection for English sentiment analysis; original quality flags remain unchanged.
+              {canAnalyzePlatform(record.platform)
+                ? 'Explicit selection for English sentiment analysis; original quality flags remain unchanged.'
+                : 'YouTube is inspection-only. Derived analytics are not enabled in this workspace.'}
             </small>
           </span>
         </label>
@@ -162,7 +179,7 @@ export default function Results({ batch, collectionId }: { batch: Batch; collect
   const [analysisError, setAnalysisError] = useState<Error | null>(null)
   const analysisInFlight = useRef(false)
   function toggleReview(record: Reaction) {
-    if (analysisInFlight.current) return
+    if (analysisInFlight.current || !canAnalyzePlatform(record.platform)) return
     const next = new Set(reviewed)
     const key = recordKey(record)
     if (next.has(key)) next.delete(key)
@@ -179,7 +196,7 @@ export default function Results({ batch, collectionId }: { batch: Batch; collect
     setAnalysisError(null)
     try {
       const keys = batch.records
-        .filter((record) => reviewed.has(recordKey(record)))
+        .filter((record) => reviewed.has(recordKey(record)) && canAnalyzePlatform(record.platform))
         .map(({ platform, reaction_id }) => ({ platform, reaction_id }))
       setAnalysis(await api.analyze(collectionId, keys))
     } catch (error) {
@@ -190,7 +207,17 @@ export default function Results({ batch, collectionId }: { batch: Batch; collect
     }
   }
   const outcomes = new Map(analysis?.outcomes.map((outcome) => [recordKey(outcome), outcome]) || [])
-  const reviewCount = batch.records.filter((r) => r.quality.needs_review).length
+  const reduced = useReducedMotion()
+  const allowedRecords = batch.records.filter((r) => canAnalyzePlatform(r.platform))
+  const reviewCount = allowedRecords.filter((r) => r.quality.needs_review).length
+  const allowedEligible = allowedRecords.filter((r) => r.quality.eligible_reaction).length
+  const sentimentOutcomes = analysis?.outcomes.filter((o) => canAnalyzePlatform(o.platform)) || []
+  const sentimentCounts = {
+    Positive: sentimentOutcomes.filter((o) => o.sentiment === 'Positive').length,
+    Negative: sentimentOutcomes.filter((o) => o.sentiment === 'Negative').length,
+    analyzed: sentimentOutcomes.filter((o) => o.status === 'analyzed').length,
+    skipped: sentimentOutcomes.filter((o) => o.status === 'skipped').length,
+  }
   const records = batch.records.filter(
     (r) =>
       (platform === 'all' || r.platform === platform) &&
@@ -200,12 +227,10 @@ export default function Results({ batch, collectionId }: { batch: Batch; collect
         (filter === 'news' &&
           ['news_relay', 'repost', 'mixed_news_and_reaction'].includes(r.quality.content_type))),
   )
-  const chart = batch.sources.map((source) => ({
-    name: source.platform === 'youtube' ? 'YouTube' : 'Bluesky',
-    eligible: batch.records.filter((r) => r.platform === source.platform && r.quality.eligible_reaction)
-      .length,
-    other: batch.records.filter((r) => r.platform === source.platform && !r.quality.eligible_reaction).length,
-  }))
+  const chart = [
+    { name: 'Eligible candidates', value: allowedEligible, fill: '#5030E5' },
+    { name: 'Other records', value: allowedRecords.length - allowedEligible, fill: '#D9D3E3' },
+  ]
   return (
     <section className="results" aria-labelledby="results-title">
       <div className="section-title">
@@ -231,92 +256,98 @@ export default function Results({ batch, collectionId }: { batch: Batch; collect
       <div className="metrics">
         <div>
           <span>Source records returned</span>
-          <strong>{batch.counts.returned ?? 'Unknown'}</strong>
+          <strong>
+            {batch.counts.returned === null ? 'Unknown' : <AnimatedNumber value={batch.counts.returned} />}
+          </strong>
           <small>{batch.counts.observed_returned} observed across available sources</small>
         </div>
         <div>
           <span>Unique, nonempty records</span>
-          <strong>{batch.counts.unique_nonempty}</strong>
+          <strong>
+            <AnimatedNumber value={batch.counts.unique_nonempty} />
+          </strong>
           <small>After deduplication & empty removal</small>
         </div>
         <div>
-          <span>Eligible candidates</span>
-          <strong>{batch.counts.eligible_reactions}</strong>
+          <span>Bluesky candidates</span>
+          <strong>
+            <AnimatedNumber value={allowedEligible} />
+          </strong>
           <small>Heuristic eligibility, not verified opinion</small>
         </div>
         <div>
-          <span>Need review</span>
-          <strong>{reviewCount}</strong>
+          <span>Bluesky review flags</span>
+          <strong>
+            <AnimatedNumber value={reviewCount} />
+          </strong>
           <small>May overlap with eligible candidates</small>
         </div>
       </div>
       <div className="results-overview">
         <div className="panel chart-panel">
-          <h3>What was collected</h3>
-          <p className="muted">Retained records by source · eligibility, not sentiment</p>
-          {batch.records.length ? (
-            <div
-              className="chart"
-              role="img"
-              aria-label={chart
-                .map((row) => `${row.name}: ${row.eligible} eligible candidates, ${row.other} other records`)
-                .join('; ')}
-            >
-              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                <BarChart
-                  data={chart}
-                  layout="vertical"
-                  margin={{ left: 0, right: 20, top: 12, bottom: 0 }}
-                  accessibilityLayer
-                >
-                  <CartesianGrid horizontal={false} stroke="#e9ece9" />
-                  <XAxis
-                    type="number"
-                    allowDecimals={false}
-                    tick={{ fontSize: 11 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={65}
-                    tick={{ fontSize: 12 }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip cursor={{ fill: '#f4f6f1' }} />
-                  <Bar
-                    dataKey="eligible"
-                    name="Eligible candidates"
-                    stackId="records"
-                    fill="#48795c"
-                    maxBarSize={28}
-                    isAnimationActive={false}
-                  />
-                  <Bar
-                    dataKey="other"
-                    name="Other records"
-                    stackId="records"
-                    fill="#d8dfd6"
-                    maxBarSize={28}
-                    radius={[0, 4, 4, 0]}
-                    isAnimationActive={false}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+          <span className="eyebrow">PROVIDER-SEPARATED VIEW</span>
+          <h3>Bluesky record mix</h3>
+          <p className="muted">Retained Bluesky records · eligibility, not sentiment</p>
+          {allowedRecords.length ? (
+            <div className="donut-layout">
+              <div
+                className="chart"
+                role="img"
+                aria-label={`${allowedEligible} eligible Bluesky candidates; ${allowedRecords.length - allowedEligible} other Bluesky records`}
+              >
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <PieChart>
+                    <Pie
+                      data={chart}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius="65%"
+                      outerRadius="86%"
+                      paddingAngle={allowedEligible && allowedRecords.length > allowedEligible ? 4 : 0}
+                      stroke="none"
+                      isAnimationActive={!reduced}
+                      animationDuration={600}
+                    >
+                      {chart.map((row) => (
+                        <Cell key={row.name} fill={row.fill} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value) => [value, 'Records']}
+                      contentStyle={{ borderRadius: 10, border: '1px solid #E7E5EE', fontSize: 12 }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="donut-label">
+                  <strong>{allowedRecords.length}</strong>
+                  <small>Bluesky records</small>
+                </div>
+              </div>
+              <div className="donut-legend">
+                {chart.map((row) => (
+                  <span key={row.name}>
+                    <i style={{ background: row.fill }} />
+                    {row.name}
+                    <strong>{row.value}</strong>
+                  </span>
+                ))}
+              </div>
             </div>
           ) : (
-            <div className="chart-empty">No retained records to chart.</div>
+            <div className="chart-empty">
+              <LensMark />
+              {!batch.records.length
+                ? 'No retained records to chart.'
+                : 'YouTube is inspection-only. No Bluesky data to chart.'}
+            </div>
           )}
-          <div className="chart-legend">
-            <span>
-              <i className="eligible-dot" /> Eligible candidates
-            </span>
-            <span>
-              <i className="other-dot" /> Other records
-            </span>
-          </div>
+          <p className="policy-note">
+            <Info size={14} />
+            YouTube records remain inspectable. No YouTube-derived charts or cross-platform sentiment
+            aggregation.
+          </p>
           <details className="evidence">
             <summary>
               Content buckets & removals <ChevronDown size={13} />
@@ -369,14 +400,14 @@ export default function Results({ batch, collectionId }: { batch: Batch; collect
       </div>
       <section className="panel sentiment-panel" aria-labelledby="sentiment-title">
         <span className="eyebrow">REVIEW FIRST · ANALYZE SECOND</span>
-        <h3 id="sentiment-title">English reaction sentiment</h3>
+        <h3 id="sentiment-title">Reviewed English sentiment</h3>
         <p>
           Read each eligible reaction and its context below, then tick its review checkbox. Only your selected
-          eligible records that pass backend English validation can receive Positive/Negative labels.
+          eligible Bluesky records that pass backend English validation can receive Positive/Negative labels.
         </p>
         <p className="muted">
           Review selection applies across record pages and filters. Short, ambiguous, Hindi or Hinglish text
-          may be skipped. No review flag is not human approval.
+          may be skipped. No review flag is not human approval. YouTube stays inspection-only.
         </p>
         {!collectionId && (
           <p className="field-error">
@@ -412,7 +443,12 @@ export default function Results({ batch, collectionId }: { batch: Batch; collect
           </div>
         )}
         {analysis && (
-          <div className="sentiment-results" role="status">
+          <m.div
+            className="sentiment-results"
+            role="status"
+            initial={reduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
             <h3>
               {analysis.status === 'insufficient_data'
                 ? 'No reviewed English reactions could be analyzed'
@@ -420,47 +456,72 @@ export default function Results({ batch, collectionId }: { batch: Batch; collect
             </h3>
             <div className="sentiment-totals">
               <span>
-                Positive <strong>{analysis.counts.Positive}</strong>
+                Positive <strong>{sentimentCounts.Positive}</strong>
               </span>
               <span>
-                Negative <strong>{analysis.counts.Negative}</strong>
+                Negative <strong>{sentimentCounts.Negative}</strong>
               </span>
               <span>
-                Analyzed <strong>{analysis.counts.analyzed}</strong>
+                Analyzed <strong>{sentimentCounts.analyzed}</strong>
               </span>
               <span>
-                Skipped <strong>{analysis.counts.skipped}</strong>
+                Skipped <strong>{sentimentCounts.skipped}</strong>
               </span>
             </div>
             <p>
-              Counts cover this collection only; skipped records are unlabeled. This is sentiment, not
-              agreement, accuracy, consensus or a representative measure of public opinion. No confidence
-              score is available.
+              Counts cover Bluesky only; skipped records are unlabeled. This is sentiment, not agreement,
+              accuracy, consensus or a representative measure of public opinion. No confidence score is
+              available.
             </p>
-            {analysis.counts.analyzed > 0 && (
+            {sentimentCounts.analyzed > 0 && (
               <div
                 className="chart sentiment-chart"
                 role="img"
-                aria-label={`${analysis.counts.Positive} Positive; ${analysis.counts.Negative} Negative in the analyzed subset`}
+                aria-label={`${sentimentCounts.Positive} Positive; ${sentimentCounts.Negative} Negative in the analyzed subset`}
               >
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <BarChart
                     data={[
-                      {
-                        name: 'Reviewed English',
-                        Positive: analysis.counts.Positive,
-                        Negative: analysis.counts.Negative,
-                      },
+                      { name: 'Positive', value: sentimentCounts.Positive, fill: '#18734D' },
+                      { name: 'Negative', value: sentimentCounts.Negative, fill: '#BA3B44' },
                     ]}
                     layout="vertical"
                     accessibilityLayer
+                    margin={{ left: 0, right: 16, top: 5, bottom: 0 }}
                   >
-                    <CartesianGrid horizontal={false} stroke="#e9ece9" />
-                    <XAxis type="number" allowDecimals={false} />
-                    <YAxis type="category" dataKey="name" width={115} tick={{ fontSize: 10 }} />
-                    <Tooltip />
-                    <Bar dataKey="Positive" stackId="sentiment" fill="#48795c" isAnimationActive={false} />
-                    <Bar dataKey="Negative" stackId="sentiment" fill="#b17b42" isAnimationActive={false} />
+                    <CartesianGrid horizontal={false} stroke="#E7E5EE" />
+                    <XAxis
+                      type="number"
+                      allowDecimals={false}
+                      domain={[0, 'dataMax']}
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 11 }}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      width={72}
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 11 }}
+                    />
+                    <Tooltip
+                      cursor={false}
+                      formatter={(value) => [value, 'Analyzed records']}
+                      contentStyle={{ borderRadius: 10, border: '1px solid #E7E5EE', fontSize: 12 }}
+                    />
+                    <Bar
+                      dataKey="value"
+                      name="Records"
+                      maxBarSize={24}
+                      radius={[0, 5, 5, 0]}
+                      isAnimationActive={!reduced}
+                      animationDuration={550}
+                    >
+                      <Cell fill="#18734D" />
+                      <Cell fill="#BA3B44" />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -483,7 +544,7 @@ export default function Results({ batch, collectionId }: { batch: Batch; collect
                 )}
               </pre>
             </details>
-          </div>
+          </m.div>
         )}
       </section>
       <div className="records-toolbar">
